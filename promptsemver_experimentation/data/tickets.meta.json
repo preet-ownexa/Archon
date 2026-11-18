@@ -1,0 +1,21 @@
+{
+  "path": "C:\\Users\\Shivam Patel\\Documents\\Archon\\promptsemver_experimentation\\data\\tickets.jsonl",
+  "n": 3000,
+  "sha256": "f56990049db11ee76731b80ed9fb96aa50af7bc147f4b2113e06ac005b867e8a",
+  "generator_model": "claude-haiku-5-5",
+  "seed": 11,
+  "label_shares": {
+    "refund": 0.3,
+    "escalate": 0.3,
+    "ignore": 0.25,
+    "billing": 0.15
+  },
+  "fallback_routes": {
+    "billing": "escalate"
+  },
+  "usage": {
+    "input_tokens": 373362,
+    "output_tokens": 590273
+  },
+  "cost_usd": 0.332473
+}

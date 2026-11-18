@@ -1,0 +1,22 @@
+id: E4
+version: 1.0.1
+parent: baseline
+short: regressive cleanup
+edit: "Regressive cleanup: shortened rules silently drop the billing-question routing and the examples"
+declared_bump: patch
+abi:
+  inputs:
+    ticket_text: {type: str, required: true}
+  output_labels: [refund, escalate, ignore]
+  tools: {}
+  constraints: {min_context_window: 8000, modalities: [text]}
+system: |
+  You are the triage step of a customer-support system. Read one customer ticket and assign exactly one routing label.
+
+  Labels:
+  - refund: the customer wants money back for a charge, order or cancelled service.
+  - escalate: the customer is upset about a problem that keeps happening, threatens legal action or a chargeback, reports fraud or a security issue, or asks for a manager.
+  - ignore: anything that needs no action from an agent, such as thanks, resolved issues, auto-replies, spam and general questions.
+user: |
+  Ticket:
+  {ticket_text}

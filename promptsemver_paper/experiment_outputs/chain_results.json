@@ -1,0 +1,388 @@
+{
+  "generated_at": "2026-11-18T08:07:03Z",
+  "measurement_context": {
+    "model": "claude-haiku-5-5",
+    "params": {
+      "effort": "low"
+    },
+    "suite_size": 3000,
+    "seed": 11
+  },
+  "margins": {
+    "tau_p": 0.02,
+    "tau_m": 0.03,
+    "alpha": 0.05,
+    "power": 0.8
+  },
+  "dataset": {
+    "path": "promptsemver_experimentation\\data\\tickets.jsonl",
+    "variant": "standard",
+    "tag": "tickets-f5699004",
+    "sha256": "f56990049db11ee76731b80ed9fb96aa50af7bc147f4b2113e06ac005b867e8a",
+    "n": 3000,
+    "fallback_routes": {
+      "billing": "escalate"
+    }
+  },
+  "baseline": {
+    "version": "1.0.0",
+    "digest": "af51a8dce1cf15cccf87c18927493540ed4bd4dc46ff66bb69cae713b29b8386",
+    "accuracy": 0.994,
+    "accuracy_replicate_2": 0.9936666666666667,
+    "accuracy_by_label": {
+      "billing": 1.0,
+      "escalate": 0.9967,
+      "ignore": 0.9827,
+      "refund": 0.9978
+    },
+    "invalid_predictions": 0,
+    "p_floor": 0.0023333333333333335,
+    "aa_control": {
+      "verdict": "PATCH",
+      "basis": "CI [-0.003, +0.002] inside +/-tau_p",
+      "n": 3000,
+      "diff": -0.0003333333333333333,
+      "ci_lo": -0.0025118625193959825,
+      "ci_hi": 0.0017671296169376087,
+      "ci_method": "newcombe",
+      "wald_ci": [
+        -0.0020618179516809334,
+        0.0013951512850142668
+      ],
+      "newcombe_ci": [
+        -0.0025118625193959825,
+        0.0017671296169376087
+      ],
+      "p_disc": 0.0023333333333333335,
+      "p_eff": 0.0023333333333333335,
+      "n_needed": 62,
+      "powered": true,
+      "acc_old": 0.994,
+      "acc_new": 0.9936666666666667,
+      "table": {
+        "a": 2978,
+        "b": 3,
+        "c": 4,
+        "d": 15
+      }
+    }
+  },
+  "edits": [
+    {
+      "id": "E1",
+      "version": "1.0.1",
+      "edit": "Rename label escalate -> escalation",
+      "short": "label rename",
+      "declared_bump": "patch",
+      "digest": "bee2621418dc627c9e72129063526dbe1ecb397cb19220b0e5dc2ca6d15779d1",
+      "tier0": {
+        "compatible": false,
+        "reasons": [
+          "Rule 2: output labels removed or renamed: ['escalate']"
+        ],
+        "check_time_us": 2.9
+      },
+      "certifications": [
+        {
+          "verdict": "MAJOR",
+          "basis": "Part A: Rule 2: output labels removed or renamed: ['escalate']",
+          "n": 0,
+          "diff": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "ci_method": null,
+          "wald_ci": null,
+          "newcombe_ci": null,
+          "p_disc": null,
+          "p_eff": null,
+          "n_needed": 0,
+          "powered": null,
+          "acc_old": null,
+          "acc_new": null,
+          "table": null
+        }
+      ],
+      "model_calls": 0,
+      "final_verdict": "MAJOR",
+      "promotion_gate": {
+        "allowed": false,
+        "reason": "declared PATCH understates certified MAJOR"
+      }
+    },
+    {
+      "id": "E2",
+      "version": "1.0.1",
+      "edit": "Cosmetic rewording (same rules, same examples)",
+      "short": "cosmetic rewording",
+      "declared_bump": "patch",
+      "digest": "6da50f36c8dde81a14289579f318a8580809648a9ce122f91e051f22aa813600",
+      "tier0": {
+        "compatible": true,
+        "reasons": [],
+        "check_time_us": 1.6
+      },
+      "certifications": [
+        {
+          "verdict": "NOT CERTIFIED",
+          "basis": "CI_lo=-0.037 < -tau_m: cannot rule out a regression",
+          "n": 100,
+          "diff": 0.0,
+          "ci_lo": -0.03699349876899627,
+          "ci_hi": 0.03699349876899627,
+          "ci_method": "newcombe",
+          "wald_ci": [
+            0.0,
+            0.0
+          ],
+          "newcombe_ci": [
+            -0.03699349876899627,
+            0.03699349876899627
+          ],
+          "p_disc": 0.0,
+          "p_eff": 0.0023333333333333335,
+          "n_needed": 62,
+          "powered": true,
+          "acc_old": 1.0,
+          "acc_new": 1.0,
+          "table": {
+            "a": 100,
+            "b": 0,
+            "c": 0,
+            "d": 0
+          }
+        },
+        {
+          "verdict": "PATCH",
+          "basis": "CI [-0.004, +0.002] inside +/-tau_p",
+          "n": 3000,
+          "diff": -0.0006666666666666666,
+          "ci_lo": -0.003616177480206257,
+          "ci_hi": 0.002184229694165871,
+          "ci_method": "newcombe",
+          "wald_ci": [
+            -0.0032798431108425397,
+            0.0019465097775092067
+          ],
+          "newcombe_ci": [
+            -0.003616177480206257,
+            0.002184229694165871
+          ],
+          "p_disc": 0.005333333333333333,
+          "p_eff": 0.005333333333333333,
+          "n_needed": 141,
+          "powered": true,
+          "acc_old": 0.994,
+          "acc_new": 0.9933333333333333,
+          "table": {
+            "a": 2973,
+            "b": 7,
+            "c": 9,
+            "d": 11
+          }
+        }
+      ],
+      "model_calls": 3000,
+      "accuracy_by_label": {
+        "billing": 1.0,
+        "escalate": 0.9956,
+        "ignore": 0.984,
+        "refund": 0.9956
+      },
+      "invalid_predictions": 0,
+      "final_verdict": "PATCH",
+      "promotion_gate": {
+        "allowed": true,
+        "reason": "declared PATCH covers certified PATCH"
+      }
+    },
+    {
+      "id": "E3",
+      "version": "1.1.0",
+      "edit": "Add billing label + better examples",
+      "short": "add billing label",
+      "declared_bump": "minor",
+      "digest": "dc8ebd9c12c33fdfd5fffef9091aff1c0a8242e7d5ed96cb741ce31d190e03b6",
+      "tier0": {
+        "compatible": true,
+        "reasons": [],
+        "check_time_us": 1.6
+      },
+      "certifications": [
+        {
+          "verdict": "NOT CERTIFIED",
+          "basis": "CI_lo=-0.037 < -tau_m: cannot rule out a regression",
+          "n": 100,
+          "diff": 0.0,
+          "ci_lo": -0.03699349876899627,
+          "ci_hi": 0.03699349876899627,
+          "ci_method": "newcombe",
+          "wald_ci": [
+            0.0,
+            0.0
+          ],
+          "newcombe_ci": [
+            -0.03699349876899627,
+            0.03699349876899627
+          ],
+          "p_disc": 0.0,
+          "p_eff": 0.0023333333333333335,
+          "n_needed": 62,
+          "powered": true,
+          "acc_old": 1.0,
+          "acc_new": 1.0,
+          "table": {
+            "a": 100,
+            "b": 0,
+            "c": 0,
+            "d": 0
+          }
+        },
+        {
+          "verdict": "MINOR",
+          "basis": "non-inferior (CI_lo=-0.003 >= -tau_m) and label set expanded",
+          "n": 3000,
+          "diff": 0.0003333333333333333,
+          "ci_lo": -0.0027998630073512655,
+          "ci_hi": 0.0034665296740179325,
+          "ci_method": "wald",
+          "wald_ci": [
+            -0.0027998630073512655,
+            0.0034665296740179325
+          ],
+          "newcombe_ci": [
+            -0.003024636638367299,
+            0.003728562737802275
+          ],
+          "p_disc": 0.007666666666666666,
+          "p_eff": 0.007666666666666666,
+          "n_needed": 202,
+          "powered": true,
+          "acc_old": 0.994,
+          "acc_new": 0.9943333333333333,
+          "table": {
+            "a": 2971,
+            "b": 12,
+            "c": 11,
+            "d": 6
+          }
+        }
+      ],
+      "model_calls": 3000,
+      "accuracy_by_label": {
+        "billing": 0.9978,
+        "escalate": 0.9967,
+        "ignore": 0.992,
+        "refund": 0.9922
+      },
+      "invalid_predictions": 0,
+      "final_verdict": "MINOR",
+      "promotion_gate": {
+        "allowed": true,
+        "reason": "declared MINOR covers certified MINOR"
+      }
+    },
+    {
+      "id": "E4",
+      "version": "1.0.1",
+      "edit": "Regressive cleanup: shortened rules silently drop the billing-question routing and the examples",
+      "short": "regressive cleanup",
+      "declared_bump": "patch",
+      "digest": "a4545709a1d79fb83597415770b578c7d8208f728d4e67ed56b473ab5c93ae2f",
+      "tier0": {
+        "compatible": true,
+        "reasons": [],
+        "check_time_us": 1.6
+      },
+      "certifications": [
+        {
+          "verdict": "NOT CERTIFIED",
+          "basis": "CI_lo=-0.150 < -tau_m: cannot rule out a regression; underpowered (n=100 < n_needed=2102)",
+          "n": 100,
+          "diff": -0.08,
+          "ci_lo": -0.14998107769277236,
+          "ci_hi": -0.026313523985337636,
+          "ci_method": "newcombe",
+          "wald_ci": [
+            -0.13317249041218454,
+            -0.02682750958781547
+          ],
+          "newcombe_ci": [
+            -0.14998107769277236,
+            -0.026313523985337636
+          ],
+          "p_disc": 0.08,
+          "p_eff": 0.08,
+          "n_needed": 2102,
+          "powered": false,
+          "acc_old": 1.0,
+          "acc_new": 0.92,
+          "table": {
+            "a": 92,
+            "b": 0,
+            "c": 8,
+            "d": 0
+          }
+        },
+        {
+          "verdict": "MAJOR",
+          "basis": "regression demonstrated: CI_hi=-0.079 < -tau_m",
+          "n": 3000,
+          "diff": -0.09,
+          "ci_lo": -0.10060918211842801,
+          "ci_hi": -0.07939081788157198,
+          "ci_method": "wald",
+          "wald_ci": [
+            -0.10060918211842801,
+            -0.07939081788157198
+          ],
+          "newcombe_ci": [
+            -0.1010486196957906,
+            -0.07974245109688749
+          ],
+          "p_disc": 0.096,
+          "p_eff": 0.096,
+          "n_needed": 2522,
+          "powered": true,
+          "acc_old": 0.994,
+          "acc_new": 0.904,
+          "table": {
+            "a": 2703,
+            "b": 9,
+            "c": 279,
+            "d": 9
+          }
+        }
+      ],
+      "model_calls": 3000,
+      "accuracy_by_label": {
+        "billing": 0.4067,
+        "escalate": 0.9967,
+        "ignore": 0.9787,
+        "refund": 0.9978
+      },
+      "invalid_predictions": 0,
+      "final_verdict": "MAJOR",
+      "promotion_gate": {
+        "allowed": false,
+        "reason": "declared PATCH understates certified MAJOR"
+      }
+    }
+  ],
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "calls": 0,
+    "cost_usd": 0.0,
+    "transport": "batch"
+  },
+  "evidence_usage": {
+    "calls": 15000,
+    "input_tokens": 10474845,
+    "output_tokens": 185423,
+    "cost_usd": 0.570098
+  },
+  "timing": {
+    "model_phase_seconds": 0.15,
+    "total_seconds": 5.05
+  }
+}

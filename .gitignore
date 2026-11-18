@@ -22,3 +22,8 @@ Thumbs.db
 *.xdv
 *.fls
 *.fdb_latexmk
+
+# Secrets (API keys). Commit .env.example, never .env
+.env
+.env.*
+!.env.example

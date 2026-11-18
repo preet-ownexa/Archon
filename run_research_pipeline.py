@@ -22,6 +22,12 @@ Usage:
 
   # Run test suite:
   .venv/bin/python run_research_pipeline.py --test
+
+  # PromptSemVer paper: run the Baseline -> E1..E4 chain on Claude (needs .env and the ticket dataset):
+  .venv/bin/python run_research_pipeline.py --paper promptsemver --experiment
+  .venv/bin/python run_research_pipeline.py --paper promptsemver --dry-run
+  .venv/bin/python run_research_pipeline.py --paper promptsemver --experiment --dataset hard
+  .venv/bin/python run_research_pipeline.py --paper promptsemver --simulate     # RQ3 Monte Carlo, no API
 """
 from __future__ import annotations
 
@@ -99,6 +105,24 @@ def run_tests() -> bool:
     return result.wasSuccessful()
 
 
+def run_promptsemver(dry_run: bool, dataset: str = "standard") -> bool:
+    from promptsemver_experimentation.chain import output_dir_for, run_chain
+    from promptsemver_experimentation.dataset import DATASETS
+    from promptsemver_experimentation.config import ConfigError, load_settings
+    from promptsemver_experimentation.runner import BudgetExceeded
+
+    print("=" * 72)
+    print("PROMPTSEMVER: Baseline -> E1..E4 certification chain on a real Claude model")
+    print("=" * 72)
+    try:
+        run_chain(load_settings(), dataset_path=DATASETS[dataset], out_dir=output_dir_for(dataset),
+                  dry_run=dry_run, variant=dataset)
+    except (ConfigError, FileNotFoundError, BudgetExceeded) as exc:
+        print(f"[ERROR] {exc}")
+        return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Master Orchestration CLI for Governed Artifacts Research Paper Pipeline."
@@ -108,8 +132,32 @@ def main():
     parser.add_argument("--update-paper", action="store_true", help="Synthesize and update the research paper manuscript")
     parser.add_argument("--compile", action="store_true", help="Compile the LaTeX manuscript to PDF")
     parser.add_argument("--test", action="store_true", help="Run test suite")
+    parser.add_argument("--paper", choices=["archon", "promptsemver"], default="archon",
+                        help="Which paper's pipeline to run (default: archon)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="PromptSemVer only: estimate API cost without calling the model")
+    parser.add_argument("--dataset", choices=["standard", "hard"], default="standard",
+                        help="PromptSemVer only: which ticket suite to run on")
+    parser.add_argument("--simulate", action="store_true",
+                        help="PromptSemVer only: run the RQ3 Monte Carlo study (no API calls)")
 
     args = parser.parse_args()
+
+    if args.paper == "promptsemver":
+        if args.test:
+            loader = unittest.TestLoader()
+            suite = loader.loadTestsFromName("tests.test_promptsemver")
+            ok = unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful()
+            sys.exit(0 if ok else 1)
+        if args.simulate:
+            from promptsemver_experimentation.simulation import run as run_simulation
+            run_simulation()
+            if not (args.experiment or args.dry_run):
+                sys.exit(0)
+        if args.update_paper or args.compile or args.all:
+            print("[ERROR] PromptSemVer currently supports --experiment, --dry-run, --simulate and --test only.")
+            sys.exit(2)
+        sys.exit(0 if run_promptsemver(args.dry_run, args.dataset) else 1)
 
     # If no flags passed, default to --all
     if not (args.all or args.experiment or args.update_paper or args.compile or args.test):
