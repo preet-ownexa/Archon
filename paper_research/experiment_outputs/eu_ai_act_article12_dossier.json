@@ -19,36 +19,36 @@
     "event_chronology": [
       {
         "block_index": 1,
-        "timestamp_iso": "2026-11-18T00:25:58Z",
+        "timestamp_iso": "2026-11-18T01:21:28Z",
         "state_transition": "Staged -> Production",
         "artifact_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
         "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
         "authorizing_actor": "ReleaseTrainOrchestrator",
         "event_rationale": "Initial Baseline v1.1.0 Promotion to Production",
-        "cryptographic_seal": "7a0140c588e3e8642c868637654d599527dc0a8b7644aaec99bfae78b3eae02d",
+        "cryptographic_seal": "ab45e4e39039b1586f010cddb9b108ed66058d7b4a106c4bb7ed22fbbe87eb84",
         "predecessor_seal": "35795b2cea4f5b5a2a7ea6bf4d5bc412a89bd042a0a9dfe57d0819bb113db381"
       },
       {
         "block_index": 2,
-        "timestamp_iso": "2026-11-18T00:25:58Z",
+        "timestamp_iso": "2026-11-18T01:21:28Z",
         "state_transition": "Staged -> Production",
         "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
         "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
         "authorizing_actor": "PolicyDecisionPoint",
         "event_rationale": "Promoted to Production after satisfying Listing 2 OPA/Rego Gates.",
-        "cryptographic_seal": "a56548caa7595c7e1622f32469a5ef2aca499b1e6b453e0c16dddc6a9ccda636",
-        "predecessor_seal": "7a0140c588e3e8642c868637654d599527dc0a8b7644aaec99bfae78b3eae02d"
+        "cryptographic_seal": "b270b46912264f65d7b34cbc78a2588a41c24f9a65cc45374b9b3bcf1be7dd85",
+        "predecessor_seal": "ab45e4e39039b1586f010cddb9b108ed66058d7b4a106c4bb7ed22fbbe87eb84"
       },
       {
         "block_index": 3,
-        "timestamp_iso": "2026-11-18T00:25:58Z",
+        "timestamp_iso": "2026-11-18T01:21:28Z",
         "state_transition": "Production -> Review",
         "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
         "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
         "authorizing_actor": "ServingHealthCircuitBreaker",
         "event_rationale": "Emergency Demotion: Output drift detected (>5% parse exceptions). Fallback to sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35.",
-        "cryptographic_seal": "5a82de03714c1b954c1ce64227109b4f633fc42fb4fbc604e535a2c7a0409319",
-        "predecessor_seal": "a56548caa7595c7e1622f32469a5ef2aca499b1e6b453e0c16dddc6a9ccda636"
+        "cryptographic_seal": "9b3ea99f705365d3bc39a1a62a7a8a176c54c911c49e3260cdbf5c2f44515235",
+        "predecessor_seal": "b270b46912264f65d7b34cbc78a2588a41c24f9a65cc45374b9b3bcf1be7dd85"
       }
     ]
   },

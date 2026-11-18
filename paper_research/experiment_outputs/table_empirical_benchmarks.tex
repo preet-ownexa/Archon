@@ -10,13 +10,13 @@
 \toprule
 \textbf{Architectural Primitive / Operation} & \textbf{Governance Plane} & \textbf{Measured Latency} \\
 \midrule
-Static PromptABI Interface Check ($\Sigma_{in}, \Sigma_{out}$) & Artifact Plane (ARS/AUT) & 3.42~$\mu$s \\
-OPA/Rego Promotion Gate Decision (Listing~2) & Control Plane (PDP) & 0.003~ms \\
-Atomic Production Pointer Mutation & Control Plane (LOS) & 0.71~$\mu$s \\
+Static PromptABI Interface Check ($\Sigma_{in}, \Sigma_{out}$) & Artifact Plane (ARS/AUT) & 22.80~$\mu$s \\
+OPA/Rego Promotion Gate Decision (Listing~2) & Control Plane (PDP) & 0.019~ms \\
+Atomic Production Pointer Mutation & Control Plane (LOS) & 5.90~$\mu$s \\
 Ingress/Egress Local PEP Output Check & Serving Plane (PEP) & 0.041~ms \\
-Output Drift Anomaly Trip Latency & Serving Plane (Breaker) & 0.02~ms \\
-Break-Glass Demotion \& Rollback Decision & Control Plane (PDP) & 0.67~$\mu$s \\
-Out-of-Band Edge Invalidation ($\Delta_{revoke}$) & Serving Plane (Bus) & \textbf{0.002~ms} \\
+Output Drift Anomaly Trip Latency & Serving Plane (Breaker) & 0.10~ms \\
+Break-Glass Demotion \& Rollback Decision & Control Plane (PDP) & 4.00~$\mu$s \\
+Out-of-Band Edge Invalidation ($\Delta_{revoke}$) & Serving Plane (Bus) & \textbf{0.009~ms} \\
 Cryptographic Ledger Chained Commitment ($T_k$) & Evidence Plane (ALS) & 0.018~ms \\
 \midrule
 \multicolumn{2}{>{\raggedright\arraybackslash\bfseries}p{0.70\columnwidth}}{Revocation Liveness SLO ($\Delta_{revoke} \le 1.0\text{ s}$)} & \textbf{SATISFIED} \\

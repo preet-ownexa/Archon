@@ -1,20 +1,20 @@
 % --- Auto-Generated Failure Walkthrough Timeline Trace Table ---
-\begin{table}[!htbp]
+\begin{table*}[!t]
 \centering
 \caption{Chronological Execution Trace of Output Drift and Emergency Revocation Walkthrough}
 \label{tab:walkthrough_trace}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\columnwidth}{c >{\raggedright\arraybackslash\bfseries}p{0.22\columnwidth} >{\raggedright\arraybackslash}p{0.28\columnwidth} >{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash\bfseries}p{0.12\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{\#} & \textbf{Plane} & \textbf{Action Executed} & \textbf{Observed Execution Telemetry} \\
 \midrule
-1 & ControlPlane & BaselineInitialDeployment & artifact=enterprise-underwriting-ev..., version=1.1.0, digest=sha256:74e54c073fea9d8ab2a... \\
-2 & ControlPlane & CandidatePromotionExecuted & artifact=enterprise-underwriting-ev..., version=1.2.0, digest=sha256:c8b7a8b0b6dc7e72fd3... \\
-3 & ServingPlane & InferenceSuccessUnderV120 & trace\_id=trace-8066a1e87cef, digest=sha256:c8b7a8b0b6dc7e72fd3..., latency\_ms=0.01 \\
-4 & ServingPlane & AnomalyCircuitBreakerTripped & failure\_rate=0.80, threshold=0.05, requests\_sampled=4 \\
-5 & ControlPlane & EmergencyRollbackExecuted & revoked\_digest=sha256:c8b7a8b0b6dc7e72fd3..., restored\_digest=sha256:74e54c073fea9d8ab2a..., atomic\_rollback\_us=0.67 \\
+1 & Control\allowbreak{}Plane & Baseline\allowbreak{}Initial\allowbreak{}Deployment & artifact=enterprise-underwriting-ev..., version=1.1.0, digest=sha256:74e54c073fea9d8ab2a... \\
+2 & Control\allowbreak{}Plane & Candidate\allowbreak{}Promotion\allowbreak{}Executed & artifact=enterprise-underwriting-ev..., version=1.2.0, digest=sha256:c8b7a8b0b6dc7e72fd3... \\
+3 & Serving\allowbreak{}Plane & Inference\allowbreak{}Success\allowbreak{}Under\allowbreak{}V120 & trace\_id=trace-4feb07308562, digest=sha256:c8b7a8b0b6dc7e72fd3..., latency\_ms=0.08 \\
+4 & Serving\allowbreak{}Plane & Anomaly\allowbreak{}Circuit\allowbreak{}Breaker\allowbreak{}Tripped & failure\_rate=0.80, threshold=0.05, requests\_sampled=4 \\
+5 & Control\allowbreak{}Plane & Emergency\allowbreak{}Rollback\allowbreak{}Executed & revoked\_digest=sha256:c8b7a8b0b6dc7e72fd3..., restored\_digest=sha256:74e54c073fea9d8ab2a..., atomic\_rollback\_us=4.00 \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}

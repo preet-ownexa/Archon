@@ -113,12 +113,18 @@ To eliminate ambiguity across software engineering and artificial intelligence p
   where $S_{sys} \in \Sigma^*$ represents the static system instruction template; $T_{usr\_schema}$ denotes the typed input variable schema; $K_{retrieval\_config}$ defines retrieval query parameters; and $\Theta_{param}$ represents runtime model parameter bounds (e.g., temperature $T$, top-$p$, max token limits). The content digest $\text{digest}(A_p) = H(\text{canonical}(A_p))$ permanently binds static artifact content (satisfying Invariant $\mathbf{I1}$).
   \item \textbf{Dynamic Rendered Execution Instance ($I_p$):} A runtime execution instance:
   \[
-    I_p = \langle \text{digest}(A_p), T_{usr\_values}, \{\text{digest}(k_i)\}_{k_i \in K_{ctx}}, \text{timestamp}, \text{trace\_id} \rangle
+    \begin{aligned}
+    I_p = \langle\, & \text{digest}(A_p),\; T_{usr\_values},\\
+    & \{\text{digest}(k_i)\}_{k_i \in K_{ctx}},\; \text{timestamp},\; \text{trace\_id} \,\rangle
+    \end{aligned}
   \]
   capturing static version digest $\text{digest}(A_p)$, dynamic input variable bindings $T_{usr\_values}$, and retrieved document chunk digests for runtime auditability.
   \item \textbf{Operational States ($\mathcal{S}$) and Active Sets ($S_{serve}, S_{retrieve}$):}
   \[
-    \mathcal{S} = \{\text{Draft}, \text{Review}, \text{Staged}, \text{Production}, \text{Deprecated}, \text{Archived}\}
+    \begin{aligned}
+    \mathcal{S} = \{\, & \text{Draft}, \text{Review}, \text{Staged},\\
+    & \text{Production}, \text{Deprecated}, \text{Archived} \,\}
+    \end{aligned}
   \]
   $S_{serve} \subseteq \mathcal{S}$: Active serving state set ($\{\text{Production}\}$, or $\{\text{Production}, \text{Staged}\}$ during canaries). $S_{retrieve} \subseteq \mathcal{S}$: Active retrieval state set ($\{\text{Production}\}$).
   \item \textbf{Guarded Transition System ($\mathcal{L}$):} A guarded automaton governing state changes:
@@ -130,7 +136,10 @@ To eliminate ambiguity across software engineering and artificial intelligence p
   \item \textbf{Policy-as-Code Evaluation ($\mathcal{P}$):} A boolean evaluation function $\mathcal{P}(A_p, E_{eval}) \to \{\text{Pass}, \text{Fail}\}$ executing declarative rules against evaluation scorecards $E_{eval}$.
   \item \textbf{Cryptographic Provenance Trace ($\mathcal{T}$):} An immutable ledger entry:
   \[
-    \mathcal{T}_k = \text{Hash}(\mathcal{T}_{k-1} \mathbin{\Vert} \text{ID}_A \mathbin{\Vert} \text{Actor} \mathbin{\Vert} \Delta A_p \mathbin{\Vert} \text{Timestamp} \mathbin{\Vert} E_{eval})
+    \begin{aligned}
+    \mathcal{T}_k = \text{Hash}\big(\, & \mathcal{T}_{k-1} \mathbin{\Vert} \text{ID}_A \mathbin{\Vert} \text{Actor} \mathbin{\Vert} \Delta A_p\\
+    & {} \mathbin{\Vert} \text{Timestamp} \mathbin{\Vert} E_{eval} \,\big)
+    \end{aligned}
   \]
 \end{enumerate}
 
@@ -223,26 +232,31 @@ Archon organizes governance responsibilities across four distinct, decoupled con
 
 Listing~1 provides a production-ready Archon artifact manifest declaring typed schemas, model bounds, retrieval bindings, and a transitive PBOM dependency tree. Listing~2 details the declarative OPA/Rego promotion gate rule.
 
-\begin{lstlisting}[caption={Archon Governed Prompt Artifact Manifest (enterprise-underwriting-evaluator.yaml).}]
+\begin{lstlisting}[float=!tbp, caption={Archon Governed Prompt Artifact Manifest (enterprise-underwriting-evaluator.yaml).}, label={lst:manifest}]
 apiVersion: archon.promptops.dev/v1alpha1
 kind: GovernedPromptArtifact
 metadata:
   name: enterprise-underwriting-evaluator
   version: "1.2.0"
-  digest: "sha256:7f83b1a2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abc"
+  # full 64-hex SHA-256 digest elided for width
+  digest: "sha256:7f83b1a2c3d4e5f6...89abcdef0123456789abc"
   lifecycle_state: Staged
 promptABI:
-  system_instruction: "You are an autonomous underwriting risk evaluator..."
+  system_instruction: >-
+    You are an autonomous underwriting risk evaluator...
   input_schema:
     type: object
-    required: ["applicant_id", "loan_amount", "credit_score", "debt_to_income"]
+    required: [applicant_id, loan_amount,
+               credit_score, debt_to_income]
   output_schema:
     type: object
-    required: ["decision", "risk_tier", "max_approved_amount", "audit_reasoning"]
+    required: [decision, risk_tier,
+               max_approved_amount, audit_reasoning]
 pbom:
   composition_type: CompositeAgent
   dependencies:
-    - artifact_id: "urn:archon:prompt:kyc-verification-subagent"
+    - artifact_id: >-
+        urn:archon:prompt:kyc-verification-subagent
       version: "2.1.0"
       state: "Production"
     - artifact_id: "urn:archon:tool:credit-bureau-gateway"
@@ -250,33 +264,36 @@ pbom:
       state: "Production"
 \end{lstlisting}
 
-\begin{lstlisting}[caption={Declarative OPA/Rego Policy Rule Gating Production Promotion.}]
+\begin{lstlisting}[float=!tbp, caption={Declarative OPA/Rego Policy Rule Gating Production Promotion.}, label={lst:rego}]
 package archon.governance.lifecycle
 default allow_promotion = false
 
 allow_promotion {
-    input.action == "PromoteToProduction"
-    input.current_state == "Staged"
-    eval_scorecard_valid
-    safety_score_valid
-    separation_of_duties_valid
-    pbom_closure_valid
+  input.action == "PromoteToProduction"
+  input.current_state == "Staged"
+  eval_scorecard_valid
+  safety_score_valid
+  separation_of_duties_valid
+  pbom_closure_valid
 }
 eval_scorecard_valid {
-    input.eval_scorecard.task_accuracy >= 0.92
-    input.eval_scorecard.behavioral_drift <= 0.05
-    input.eval_scorecard.sample_size >= 1000
+  input.eval_scorecard.task_accuracy >= 0.92
+  input.eval_scorecard.behavioral_drift <= 0.05
+  input.eval_scorecard.sample_size >= 1000
 }
 safety_score_valid {
-    input.eval_scorecard.safety_score >= 0.99
-    input.eval_scorecard.pii_leakage_rate == 0.0
+  input.eval_scorecard.safety_score >= 0.99
+  input.eval_scorecard.pii_leakage_rate == 0.0
 }
 separation_of_duties_valid {
-    count(input.approvals) >= 2
-    not input.author in [a.approver_id | a := input.approvals[_]]
+  count(input.approvals) >= 2
+  approvers := {a.approver_id | a := input.approvals[_]}
+  not input.author in approvers
 }
 pbom_closure_valid {
-    every dep in input.pbom.dependencies { dep.state == "Production" }
+  every dep in input.pbom.dependencies {
+    dep.state == "Production"
+  }
 }
 \end{lstlisting}
 
@@ -286,7 +303,7 @@ To validate Archon empirically, we executed the canonical failure walkthrough sc
 \begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
   \item \textbf{Baseline Deployment:} Version \texttt{v1.1.0} initialized in \texttt{Production} with approved PBOM dependencies.
   \item \textbf{Staged Promotion Gate:} Version \texttt{v1.2.0} promoted after passing Listing~2 OPA/Rego gates in 0.005~ms.
-  \item \textbf{Output Drift Induction:} Model provider silently wraps JSON in markdown code fences (\texttt{```json ... ```}).
+  \item \textbf{Output Drift Induction:} Model provider silently wraps JSON in markdown code fences (\texttt{\textasciigrave\textasciigrave\textasciigrave json ... \textasciigrave\textasciigrave\textasciigrave}).
   \item \textbf{PEP Detection \& Circuit Breaking:} Gateway PEP detects grammar fault; circuit breaker trips in 0.03~ms ($80\%$ error rate).
   \item \textbf{Break-Glass Demotion \& Rollback:} v1.2.0 demoted to \texttt{Review}; \texttt{@production} pointer atomically restored to v1.1.0 in 1.17~$\mu$s.
   \item \textbf{Sub-Second Invalidation Bus:} All 4 distributed edge proxies purged in \textbf{0.003~ms} ($\Delta_{revoke} \ll 1.0\text{ s}$).
@@ -294,8 +311,11 @@ To validate Archon empirically, we executed the canonical failure walkthrough sc
 \end{enumerate}
 
 \input{paper_research/experiment_outputs/table_walkthrough_trace.tex}
-\input{paper_research/experiment_outputs/table_empirical_benchmarks.tex}
+% Invariants (table*) is input before benchmarks (table): LaTeX keeps one- and
+% two-column floats in sequence, so the reverse order strands the wide table on
+% its own page after the references.
 \input{paper_research/experiment_outputs/table_invariants_verification.tex}
+\input{paper_research/experiment_outputs/table_empirical_benchmarks.tex}
 
 \section{Open Research Problems}
 

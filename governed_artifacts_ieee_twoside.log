@@ -390,94 +390,65 @@ Underfull \hbox (badness 3525) in paragraph at lines 84--85
  []
 
 [2]
-Overfull \hbox (58.73286pt too wide) detected at line 117
-\OML/cmm/m/it/10 I[] \OT1/cmr/m/n/10 = \OMS/cmsy/m/n/10 h[]\OT1/cmr/m/n/10 (\OM
-L/cmm/m/it/10 A[]\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 ; T[]; \OMS/cmsy/m/n/10 f[]\
-OT1/cmr/m/n/10 (\OML/cmm/m/it/10 k[]\OT1/cmr/m/n/10 )\OMS/cmsy/m/n/10 g[]\OML/c
-mm/m/it/10 ; []; []\OMS/cmsy/m/n/10 i
- []
-
-
-Overfull \hbox (27.96263pt too wide) detected at line 122
-\OMS/cmsy/m/n/10 S \OT1/cmr/m/n/10 = \OMS/cmsy/m/n/10 f[]\OML/cmm/m/it/10 ; [];
- []; []; []; []\OMS/cmsy/m/n/10 g
- []
-
-
-Underfull \hbox (badness 3128) in paragraph at lines 167--168
+Underfull \hbox (badness 3128) in paragraph at lines 176--177
 []\T1/ppl/b/n/9.53561 Dimension 1: Ver-sion-ing Se-man-tics & In-ter-face
  []
 
 
-Underfull \hbox (badness 6032) in paragraph at lines 167--168
+Underfull \hbox (badness 6032) in paragraph at lines 176--177
 \T1/ppl/b/n/9.53561 Con-tracts: \T1/ppl/m/n/9.53561 De-cou-ples static in-ter-f
 ace com-pat-i-bil-ity
  []
 
 
-Overfull \hbox (32.64977pt too wide) in paragraph at lines 232--233
-[][] 
- []
-
-[3]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [4]
-Underfull \hbox (badness 2951) in paragraph at lines 283--283
+Underfull \hbox (badness 2951) in paragraph at lines 300--300
  \T1/phv/b/sc/11.04124 6 Pro-to-type Im-ple-men-ta-tion & Em-pir-i-cal
  []
 
-(paper_research/experiment_outputs/table_walkthrough_trace.tex
-Overfull \hbox (12.02797pt too wide) in paragraph at lines 19--19
-[]|\T1/ppl/m/n/7.02625 BaselineInitialDeployment|  
- []
+[3]
+LaTeX Info: Symbol \textasciigrave not provided by
+            font family pcr in TS1 encoding.
+            Default family used instead on input line 306.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
+06.
+ (t1lmtt.fd
+File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `lmtt' (encoding: T1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+LaTeX Font Info:    Trying to load font information for TS1+lmtt on input line 
+306.
+ (ts1lmtt.fd
+File: ts1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `lmtt' (encoding: TS1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+Package microtype Info: Character `texttrademark ' is missing
+(microtype)             in font `TS1/lmtt/m/n/9.53561'.
+(microtype)             Ignoring protrusion settings for this character.
+LaTeX Info: Symbol \textasciigrave not provided by
+            font family pcr in TS1 encoding.
+            Default family used instead on input line 306.
+LaTeX Info: Symbol \textasciigrave not provided by
+            font family pcr in TS1 encoding.
+            Default family used instead on input line 306.
+LaTeX Info: Symbol \textasciigrave not provided by
+            font family pcr in TS1 encoding.
+            Default family used instead on input line 306.
+LaTeX Info: Symbol \textasciigrave not provided by
+            font family pcr in TS1 encoding.
+            Default family used instead on input line 306.
+LaTeX Info: Symbol \textasciigrave not provided by
+            font family pcr in TS1 encoding.
+            Default family used instead on input line 306.
 
-
-Overfull \hbox (20.02657pt too wide) in paragraph at lines 19--19
-\T1/ppl/m/n/7.02625 gest=sha256:74e54c073fea9d8ab2a...|  
- []
-
-
-Overfull \hbox (23.17867pt too wide) in paragraph at lines 19--19
-[]|\T1/ppl/m/n/7.02625 CandidatePromotionExecuted|  
- []
-
-
-Overfull \hbox (21.30519pt too wide) in paragraph at lines 19--19
-\T1/ppl/m/n/7.02625 gest=sha256:c8b7a8b0b6dc7e72fd3...|  
- []
-
-
-Overfull \hbox (17.01697pt too wide) in paragraph at lines 19--19
-[]|\T1/ppl/m/n/7.02625 InferenceSuccessUnderV120|  
- []
-
-
-Overfull \hbox (22.18347pt too wide) in paragraph at lines 19--19
-\T1/ppl/m/n/7.02625 gest=sha256:c8b7a8b0b6dc7e72fd3..., 
- []
-
-
-Overfull \hbox (28.06883pt too wide) in paragraph at lines 19--19
-[]|\T1/ppl/m/n/7.02625 AnomalyCircuitBreakerTripped|  
- []
-
-
-Overfull \hbox (19.70767pt too wide) in paragraph at lines 19--19
-[]|\T1/ppl/m/n/7.02625 EmergencyRollbackExecuted|  
- []
-
-
-Overfull \hbox (57.4197pt too wide) in paragraph at lines 19--19
-[]|\T1/ppl/m/n/7.02625 revoked_digest=sha256:c8b7a8b0b6dc7e72fd3..., 
- []
-
-
-Overfull \hbox (50.16884pt too wide) in paragraph at lines 19--19
-\T1/ppl/m/n/7.02625 stored_digest=sha256:74e54c073fea9d8ab2a..., 
- []
-
-) (paper_research/experiment_outputs/table_empirical_benchmarks.tex
+(paper_research/experiment_outputs/table_walkthrough_trace.tex)
+(paper_research/experiment_outputs/table_invariants_verification.tex)
+(paper_research/experiment_outputs/table_empirical_benchmarks.tex
 Overfull \hbox (4.28038pt too wide) in paragraph at lines 26--26
 []|\T1/ppl/b/n/8.03 Governance 
  []
@@ -487,19 +458,25 @@ Overfull \hbox (3.76392pt too wide) in alignment at lines 26--26
 [][][] 
  []
 
-) (paper_research/experiment_outputs/table_invariants_verification.tex)
-Underfull \hbox (badness 1661) in paragraph at lines 304--305
+)
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [4]
+Underfull \hbox (badness 1661) in paragraph at lines 324--325
 \T1/ppl/m/n/9.53561 Com-pil-ing natural-language prompt con-straints into
  []
 
 
-Underfull \hbox (badness 2213) in paragraph at lines 313--314
+Underfull \hbox (badness 2213) in paragraph at lines 333--334
 \T1/ppl/m/n/9.53561 This sur-vey and ref-er-ence im-ple-men-ta-tion es-tab-lish
 es
  []
 
-[5]
-Underfull \hbox (badness 4467) in paragraph at lines 326--327
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [5]
+Underfull \hbox (badness 4467) in paragraph at lines 346--347
 []\T1/ppl/m/n/8.03 Y. Xu \T1/ppl/m/it/8.03 et al.\T1/ppl/m/n/8.03 , ``Se-cur-in
 g Retrieval-Augmented Gen-er-a-tion,''
  []
@@ -511,4 +488,4 @@ g Retrieval-Augmented Gen-er-a-tion,''
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
  )
-Output written on governed_artifacts_ieee_twoside.xdv (7 pages, 88228 bytes).
+Output written on governed_artifacts_ieee_twoside.xdv (7 pages, 88360 bytes).

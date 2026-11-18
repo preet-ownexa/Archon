@@ -6,6 +6,7 @@ and outputs structured JSON metrics and publication-ready LaTeX tables.
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any, Dict, List
@@ -118,7 +119,7 @@ class ExperimentRunner:
 
         lines = [
             r"% --- Auto-Generated Formal Invariant Proof Table ---",
-            r"\begin{table*}[!htbp]",
+            r"\begin{table*}[!t]",
             r"\centering",
             r"\caption{Formal Safety Invariant Verification Results on Enterprise Underwriting Test Case}",
             r"\label{tab:archon_invariants}",
@@ -157,28 +158,31 @@ class ExperimentRunner:
             desc_str = ", ".join(desc_items[:3])
             # Escape LaTeX special chars in desc_str
             desc_str = desc_str.replace("_", r"\_").replace("%", r"\%")
+            # Allow line breaks at CamelCase boundaries so long identifiers wrap
+            plane = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", r"\\allowbreak{}", ev["plane"])
+            action = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", r"\\allowbreak{}", ev["action"])
             rows.append(
-                f"{i} & {ev['plane']} & {ev['action']} & {desc_str} \\\\"
+                f"{i} & {plane} & {action} & {desc_str} \\\\"
             )
         rows_str = "\n".join(rows)
 
         lines = [
             r"% --- Auto-Generated Failure Walkthrough Timeline Trace Table ---",
-            r"\begin{table}[!htbp]",
+            r"\begin{table*}[!t]",
             r"\centering",
             r"\caption{Chronological Execution Trace of Output Drift and Emergency Revocation Walkthrough}",
             r"\label{tab:walkthrough_trace}",
-            r"\scriptsize",
+            r"\footnotesize",
             r"\setlength{\tabcolsep}{4pt}",
-            r"\renewcommand{\arraystretch}{1.22}",
-            r"\begin{tabularx}{\columnwidth}{c >{\raggedright\arraybackslash\bfseries}p{0.22\columnwidth} >{\raggedright\arraybackslash}p{0.28\columnwidth} >{\raggedright\arraybackslash}X}",
+            r"\renewcommand{\arraystretch}{1.25}",
+            r"\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash\bfseries}p{0.12\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}X}",
             r"\toprule",
             r"\textbf{\#} & \textbf{Plane} & \textbf{Action Executed} & \textbf{Observed Execution Telemetry} \\",
             r"\midrule",
             rows_str,
             r"\bottomrule",
             r"\end{tabularx}",
-            r"\end{table}",
+            r"\end{table*}",
             "",
         ]
         content = "\n".join(lines)

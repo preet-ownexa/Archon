@@ -1,5 +1,5 @@
 % --- Auto-Generated Formal Invariant Proof Table ---
-\begin{table*}[!htbp]
+\begin{table*}[!t]
 \centering
 \caption{Formal Safety Invariant Verification Results on Enterprise Underwriting Test Case}
 \label{tab:archon_invariants}
@@ -18,7 +18,7 @@ I5 (Pointer Uniqueness) & $|\text{Pointer}(A, \text{env})| \le 1$ & \textbf{\col
 I6 (Version Validity) & $\text{bump}(v \to v') \ge \delta\text{-SemVer}(v, v')$ & \textbf{\color{statusgreen}PASSED} & Static PromptABI backward compatibility verified; MINOR bump (1.1.0 -> 1.2.0) mathematically certified. \\
 I7 (PBOM Dependency Closure) & $\forall d \in \text{deps}(v), \text{state}(d) \in \mathcal{S}_{serve}$ & \textbf{\color{statusgreen}PASSED} & All 3 dependencies in Production; synthetic Draft dependency caught immediately: 'Dependency 'urn:archon:tool:experimental-score' (v0.1.0-draft) has unapproved state 'Draft'. Must be 'Production'.'. \\
 I8 (Decision Replayability) & $\text{Replay}(T_k, \mathcal{P}_{\text{digest}}) = \text{Deterministic}$ & \textbf{\color{statusgreen}PASSED} & Policy digest 8f5d11800e9d5e3f6f... deterministically verified across all ledger records. \\
-I9 (Revocation Liveness) & $\Delta_{revoke} \le 1.0\text{ s} \quad (p99)$ & \textbf{\color{statusgreen}PASSED} & Measured out-of-band edge cache purge latency: 0.002 ms across 4 distributed regions. \\
+I9 (Revocation Liveness) & $\Delta_{revoke} \le 1.0\text{ s} \quad (p99)$ & \textbf{\color{statusgreen}PASSED} & Measured out-of-band edge cache purge latency: 0.009 ms across 4 distributed regions. \\
 \bottomrule
 \end{tabularx}
 \end{table*}

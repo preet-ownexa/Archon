@@ -7,18 +7,18 @@
     "candidate_version": "1.2.0",
     "v110_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
     "v120_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
-    "abi_static_compatibility_time_us": 3.42,
-    "pdp_promotion_gate_latency_ms": 0.003,
-    "pointer_update_latency_us": 0.71,
-    "anomaly_detection_latency_ms": 0.02,
+    "abi_static_compatibility_time_us": 22.8,
+    "pdp_promotion_gate_latency_ms": 0.019,
+    "pointer_update_latency_us": 5.9,
+    "anomaly_detection_latency_ms": 0.1,
     "circuit_breaker_failure_rate_percent": 80.0,
-    "atomic_rollback_latency_us": 0.67,
-    "revocation_latency_delta_revoke_ms": 0.002,
+    "atomic_rollback_latency_us": 4.0,
+    "revocation_latency_delta_revoke_ms": 0.009,
     "revocation_liveness_slo_satisfied": true,
     "edge_nodes_purged_count": 4,
     "ledger_chain_length": 4,
     "ledger_integrity_verified": true,
-    "total_experiment_duration_s": 0.0032,
+    "total_experiment_duration_s": 0.0228,
     "compliance_dossier": {
       "compliance_standard": "EU AI Act Regulation (EU) 2024/1689 (High-Risk AI Systems)",
       "article_11_technical_documentation": {
@@ -40,36 +40,36 @@
         "event_chronology": [
           {
             "block_index": 1,
-            "timestamp_iso": "2026-11-18T00:25:58Z",
+            "timestamp_iso": "2026-11-18T01:21:28Z",
             "state_transition": "Staged -> Production",
             "artifact_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
             "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
             "authorizing_actor": "ReleaseTrainOrchestrator",
             "event_rationale": "Initial Baseline v1.1.0 Promotion to Production",
-            "cryptographic_seal": "7a0140c588e3e8642c868637654d599527dc0a8b7644aaec99bfae78b3eae02d",
+            "cryptographic_seal": "ab45e4e39039b1586f010cddb9b108ed66058d7b4a106c4bb7ed22fbbe87eb84",
             "predecessor_seal": "35795b2cea4f5b5a2a7ea6bf4d5bc412a89bd042a0a9dfe57d0819bb113db381"
           },
           {
             "block_index": 2,
-            "timestamp_iso": "2026-11-18T00:25:58Z",
+            "timestamp_iso": "2026-11-18T01:21:28Z",
             "state_transition": "Staged -> Production",
             "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
             "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
             "authorizing_actor": "PolicyDecisionPoint",
             "event_rationale": "Promoted to Production after satisfying Listing 2 OPA/Rego Gates.",
-            "cryptographic_seal": "a56548caa7595c7e1622f32469a5ef2aca499b1e6b453e0c16dddc6a9ccda636",
-            "predecessor_seal": "7a0140c588e3e8642c868637654d599527dc0a8b7644aaec99bfae78b3eae02d"
+            "cryptographic_seal": "b270b46912264f65d7b34cbc78a2588a41c24f9a65cc45374b9b3bcf1be7dd85",
+            "predecessor_seal": "ab45e4e39039b1586f010cddb9b108ed66058d7b4a106c4bb7ed22fbbe87eb84"
           },
           {
             "block_index": 3,
-            "timestamp_iso": "2026-11-18T00:25:58Z",
+            "timestamp_iso": "2026-11-18T01:21:28Z",
             "state_transition": "Production -> Review",
             "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
             "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
             "authorizing_actor": "ServingHealthCircuitBreaker",
             "event_rationale": "Emergency Demotion: Output drift detected (>5% parse exceptions). Fallback to sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35.",
-            "cryptographic_seal": "5a82de03714c1b954c1ce64227109b4f633fc42fb4fbc604e535a2c7a0409319",
-            "predecessor_seal": "a56548caa7595c7e1622f32469a5ef2aca499b1e6b453e0c16dddc6a9ccda636"
+            "cryptographic_seal": "9b3ea99f705365d3bc39a1a62a7a8a176c54c911c49e3260cdbf5c2f44515235",
+            "predecessor_seal": "b270b46912264f65d7b34cbc78a2588a41c24f9a65cc45374b9b3bcf1be7dd85"
           }
         ]
       },
@@ -85,7 +85,7 @@
   },
   "execution_timeline": [
     {
-      "timestamp": 1794961558.1987112,
+      "timestamp": 1794964888.876245,
       "plane": "ControlPlane",
       "action": "BaselineInitialDeployment",
       "details": {
@@ -93,62 +93,62 @@
         "version": "1.1.0",
         "digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
         "state": "Production",
-        "latency_ms": 1.5498329885303974
+        "latency_ms": 11.250199982896447
       }
     },
     {
-      "timestamp": 1794961558.20032,
+      "timestamp": 1794964888.88677,
       "plane": "ControlPlane",
       "action": "CandidatePromotionExecuted",
       "details": {
         "artifact": "enterprise-underwriting-evaluator",
         "version": "1.2.0",
         "digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
-        "pdp_latency_ms": 0.002666027285158634,
-        "abi_check_us": 3.4159747883677483,
-        "pointer_update_us": 0.708969309926033,
-        "ledger_commit_ms": 0.00200001522898674,
-        "total_phase_ms": 1.6084590461105108
+        "pdp_latency_ms": 0.01910002902150154,
+        "abi_check_us": 22.799998987466097,
+        "pointer_update_us": 5.89998671784997,
+        "ledger_commit_ms": 0.03520003519952297,
+        "total_phase_ms": 11.204800044652075
       }
     },
     {
-      "timestamp": 1794961558.200332,
+      "timestamp": 1794964888.8877738,
       "plane": "ServingPlane",
       "action": "InferenceSuccessUnderV120",
       "details": {
-        "trace_id": "trace-8066a1e87cef",
+        "trace_id": "trace-4feb07308562",
         "digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
-        "latency_ms": 0.010665971785783768,
+        "latency_ms": 0.0801000278443098,
         "schema_valid": true
       }
     },
     {
-      "timestamp": 1794961558.20035,
+      "timestamp": 1794964888.8877738,
       "plane": "ServingPlane",
       "action": "AnomalyCircuitBreakerTripped",
       "details": {
         "failure_rate": 0.8,
         "threshold": 0.05,
         "requests_sampled": 4,
-        "detection_latency_ms": 0.017332960851490498,
+        "detection_latency_ms": 0.09849999332800508,
         "syntax_error_sample": "PromptABI Schema Violation: Model output contains markdown code fence wrapping ('```json'). Expected raw JSON object."
       }
     },
     {
-      "timestamp": 1794961558.200355,
+      "timestamp": 1794964888.8877738,
       "plane": "ControlPlane",
       "action": "EmergencyRollbackExecuted",
       "details": {
         "revoked_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
         "restored_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
-        "atomic_rollback_us": 0.6670597940683365,
-        "delta_revoke_ms": 0.0016249250620603561,
+        "atomic_rollback_us": 3.9999722503125668,
+        "delta_revoke_ms": 0.009100011084228754,
         "edge_nodes_purged": 4,
         "node_latencies_ms": {
-          "us-east-1": 0.00024994369596242905,
-          "us-west-2": 0.000125030055642128,
-          "eu-west-1": 0.00012491364032030106,
-          "ap-southeast-1": 0.000125030055642128
+          "us-east-1": 0.002300017513334751,
+          "us-west-2": 0.000800006091594696,
+          "eu-west-1": 0.000500003807246685,
+          "ap-southeast-1": 0.000600004568696022
         }
       }
     }
@@ -215,7 +215,7 @@
       "name": "Revocation Liveness",
       "formal_predicate": "\\Delta_{revoke} \\le 1.0\\text{ s} \\quad (p99)",
       "passed": true,
-      "evidence": "Measured out-of-band edge cache purge latency: 0.002 ms across 4 distributed regions."
+      "evidence": "Measured out-of-band edge cache purge latency: 0.009 ms across 4 distributed regions."
     }
   ],
   "compliance_dossier": {
@@ -239,36 +239,36 @@
       "event_chronology": [
         {
           "block_index": 1,
-          "timestamp_iso": "2026-11-18T00:25:58Z",
+          "timestamp_iso": "2026-11-18T01:21:28Z",
           "state_transition": "Staged -> Production",
           "artifact_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
           "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
           "authorizing_actor": "ReleaseTrainOrchestrator",
           "event_rationale": "Initial Baseline v1.1.0 Promotion to Production",
-          "cryptographic_seal": "7a0140c588e3e8642c868637654d599527dc0a8b7644aaec99bfae78b3eae02d",
+          "cryptographic_seal": "ab45e4e39039b1586f010cddb9b108ed66058d7b4a106c4bb7ed22fbbe87eb84",
           "predecessor_seal": "35795b2cea4f5b5a2a7ea6bf4d5bc412a89bd042a0a9dfe57d0819bb113db381"
         },
         {
           "block_index": 2,
-          "timestamp_iso": "2026-11-18T00:25:58Z",
+          "timestamp_iso": "2026-11-18T01:21:28Z",
           "state_transition": "Staged -> Production",
           "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
           "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
           "authorizing_actor": "PolicyDecisionPoint",
           "event_rationale": "Promoted to Production after satisfying Listing 2 OPA/Rego Gates.",
-          "cryptographic_seal": "a56548caa7595c7e1622f32469a5ef2aca499b1e6b453e0c16dddc6a9ccda636",
-          "predecessor_seal": "7a0140c588e3e8642c868637654d599527dc0a8b7644aaec99bfae78b3eae02d"
+          "cryptographic_seal": "b270b46912264f65d7b34cbc78a2588a41c24f9a65cc45374b9b3bcf1be7dd85",
+          "predecessor_seal": "ab45e4e39039b1586f010cddb9b108ed66058d7b4a106c4bb7ed22fbbe87eb84"
         },
         {
           "block_index": 3,
-          "timestamp_iso": "2026-11-18T00:25:58Z",
+          "timestamp_iso": "2026-11-18T01:21:28Z",
           "state_transition": "Production -> Review",
           "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
           "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
           "authorizing_actor": "ServingHealthCircuitBreaker",
           "event_rationale": "Emergency Demotion: Output drift detected (>5% parse exceptions). Fallback to sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35.",
-          "cryptographic_seal": "5a82de03714c1b954c1ce64227109b4f633fc42fb4fbc604e535a2c7a0409319",
-          "predecessor_seal": "a56548caa7595c7e1622f32469a5ef2aca499b1e6b453e0c16dddc6a9ccda636"
+          "cryptographic_seal": "9b3ea99f705365d3bc39a1a62a7a8a176c54c911c49e3260cdbf5c2f44515235",
+          "predecessor_seal": "b270b46912264f65d7b34cbc78a2588a41c24f9a65cc45374b9b3bcf1be7dd85"
         }
       ]
     },
@@ -281,5 +281,5 @@
       "article_19_log_retention": "Active inference trace logs retained >= 6 months"
     }
   },
-  "generated_at": "2026-11-18T00:25:58Z"
+  "generated_at": "2026-11-18T01:21:28Z"
 }
