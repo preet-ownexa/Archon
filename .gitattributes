@@ -1,0 +1,4 @@
+# Experiment data is fingerprinted byte-for-byte (SHA-256) and keys the prediction
+# cache, so it must never be rewritten with CRLF line endings on checkout.
+*.jsonl text eol=lf
+promptsemver_experimentation/prompts/*.yaml text eol=lf
