@@ -150,6 +150,7 @@ This survey provides the first systematic treatment of prompt and multimodal con
   \item \textbf{Prototype Implementation \& Empirical Testbed (Archon):} We implement an operational testbed for the Archon reference architecture and evaluate it against a canonical enterprise credit underwriting test case, demonstrating sub-microsecond static PromptABI checking, sub-millisecond edge cache invalidation ($\Delta_{revoke} < 1.0\text{ ms}$), and formal mathematical verification of all nine safety invariants (I1--I9).
   \item \textbf{Prototype Implementation \& Empirical Testbed (Archon):} We implement an operational testbed for the Archon reference architecture and evaluate it against a canonical enterprise credit underwriting test case, demonstrating sub-microsecond static PromptABI checking, sub-millisecond edge cache invalidation ($\Delta_{revoke} < 1.0\text{ ms}$), and formal mathematical verification of all nine safety invariants (I1--I9).
   \item \textbf{Prototype Implementation \& Empirical Testbed (Archon):} We implement an operational testbed for the Archon reference architecture and evaluate it against a canonical enterprise credit underwriting test case, demonstrating sub-microsecond static PromptABI checking, sub-millisecond edge cache invalidation ($\Delta_{revoke} < 1.0\text{ ms}$), and formal mathematical verification of all nine safety invariants (I1--I9).
+  \item \textbf{Prototype Implementation \& Empirical Testbed (Archon):} We implement an operational testbed for the Archon reference architecture and evaluate it against a canonical enterprise credit underwriting test case, demonstrating sub-microsecond static PromptABI checking, sub-millisecond edge cache invalidation ($\Delta_{revoke} < 1.0\text{ ms}$), and formal mathematical verification of all nine safety invariants (I1--I9).
   \item \textbf{Open Research Roadmap:} We identify five unresolved open research challenges---ranging from certifiable breaking change thresholds to tamper-evident policy replay---providing a structured agenda for future software engineering research in enterprise AI systems.
 \end{itemize}
 
@@ -828,11 +829,11 @@ The prototype testbed implements the cloud-native primitives specified in Sectio
 The evaluation executes the end-to-end incident containment walkthrough:
 \begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
   \item \textbf{Baseline Deployment:} Version \texttt{v1.1.0} is initialized in \texttt{Production} with three approved PBOM dependencies (\texttt{kyc-verification-subagent}, \texttt{credit-bureau-gateway}, and \texttt{lending-rules-q1-2026}).
-  \item \textbf{Staged Promotion Gate (Listing~2):} Version \texttt{v1.2.0} is submitted for promotion with an empirical evaluation scorecard ($\text{accuracy}=94.2\%$, $\text{drift}=2.1\%$, $n=1250$, $\text{safety}=99.8\%$, $\text{PII}=0.0\%$), two distinct approvers (\texttt{LeadAIArchitect} and \texttt{SecurityAuditor}), and complete PBOM closure. The PDP clears all gates in 0.005~ms, and the \texttt{@production} pointer updates atomically.
+  \item \textbf{Staged Promotion Gate (Listing~2):} Version \texttt{v1.2.0} is submitted for promotion with an empirical evaluation scorecard ($\text{accuracy}=94.2\%$, $\text{drift}=2.1\%$, $n=1250$, $\text{safety}=99.8\%$, $\text{PII}=0.0\%$), two distinct approvers (\texttt{LeadAIArchitect} and \texttt{SecurityAuditor}), and complete PBOM closure. The PDP clears all gates in 0.003~ms, and the \texttt{@production} pointer updates atomically.
   \item \textbf{Provider Endpoint Drift Induction:} The underlying foundation model silently updates its endpoint, altering output token formatting by wrapping JSON in triple-backtick markdown fences (\texttt{```json ... ```}).
-  \item \textbf{Local PEP Detection \& Circuit Breaking:} The serving gateway's local PEP catches the markdown fence violation against \texttt{PromptABI}'s strict JSON grammar. Within 5 consecutive drift requests, the anomaly circuit breaker flags an 80\% failure rate (exceeding the 5\% threshold) and trips in 0.03~ms.
-  \item \textbf{Break-Glass Demotion \& Atomic Rollback:} The Control Plane authorizes emergency demotion, transitioning \texttt{v1.2.0} from \texttt{Production} to \texttt{Review} and atomically rolling back the \texttt{@production} pointer to \texttt{v1.1.0} in 1.17~$\mu$s.
-  \item \textbf{Sub-Second Invalidation Bus:} The revocation bus purges all 4 distributed edge proxy caches in \textbf{0.003~ms} ($\Delta_{revoke} \ll 1.0\text{ s}$), immediately restoring 100\% inference success without restarting application microservices.
+  \item \textbf{Local PEP Detection \& Circuit Breaking:} The serving gateway's local PEP catches the markdown fence violation against \texttt{PromptABI}'s strict JSON grammar. Within 5 consecutive drift requests, the anomaly circuit breaker flags an 80\% failure rate (exceeding the 5\% threshold) and trips in 0.02~ms.
+  \item \textbf{Break-Glass Demotion \& Atomic Rollback:} The Control Plane authorizes emergency demotion, transitioning \texttt{v1.2.0} from \texttt{Production} to \texttt{Review} and atomically rolling back the \texttt{@production} pointer to \texttt{v1.1.0} in 0.71~$\mu$s.
+  \item \textbf{Sub-Second Invalidation Bus:} The revocation bus purges all 4 distributed edge proxy caches in \textbf{0.002~ms} ($\Delta_{revoke} \ll 1.0\text{ s}$), immediately restoring 100\% inference success without restarting application microservices.
   \item \textbf{Cryptographic Ledger Audit:} The demotion event is appended to block \#3 of the ledger, and an EU AI Act Article~12 compliance dossier is projected.
 \end{enumerate}
 
@@ -846,8 +847,8 @@ Table~\ref{tab:archon_benchmarks} summarizes the measured execution latencies ac
 
 The empirical results confirm key systems trade-offs:
 \begin{itemize}[leftmargin=1.5em, itemsep=3pt, topsep=4pt]
-  \item \textbf{Zero Runtime PDP Overhead:} Static \texttt{PromptABI} compatibility checking executes in 6.79~$\mu$s at commit time with zero foundation model calls. Serving-time PEP validation executes in 0.041~ms, preserving sub-millisecond tail latency.
-  \item \textbf{Sub-Millisecond Revocation Liveness:} Out-of-band pub/sub cache purge across four distributed edge regions terminated in \textbf{0.003~ms}, easily satisfying the strict $\Delta_{revoke} \le 1.0\text{ s}$ Service Level Objective (Invariant~$\mathbf{I9}$).
+  \item \textbf{Zero Runtime PDP Overhead:} Static \texttt{PromptABI} compatibility checking executes in 3.67~$\mu$s at commit time with zero foundation model calls. Serving-time PEP validation executes in 0.041~ms, preserving sub-millisecond tail latency.
+  \item \textbf{Sub-Millisecond Revocation Liveness:} Out-of-band pub/sub cache purge across four distributed edge regions terminated in \textbf{0.002~ms}, easily satisfying the strict $\Delta_{revoke} \le 1.0\text{ s}$ Service Level Objective (Invariant~$\mathbf{I9}$).
   \item \textbf{Cryptographic Ledger Chaining:} Ledger commit and SHA-256 seal generation took 0.018~ms, demonstrating that cryptographic immutability incurs negligible operational overhead.
 \end{itemize}
 
@@ -862,7 +863,7 @@ These empirical results substantiate the resolution of the four structural indus
   \item \textbf{Resolution of the Tag Fallacy:} Release stages are governed by declarative OPA/Rego policy rules evaluated by an authoritative PDP rather than mutable UI tags. Invariant~$\mathbf{I4}$ and $\mathbf{I5}$ strictly block routing to unvetted or demoted versions.
   \item \textbf{Resolution of the Retrieval Governance Gap:} Lifecycle pre-filters enforce that only chunks residing in $\mathcal{S}_{retrieve}$ (\texttt{Production}) can be returned to active model inference prompts (Invariant~$\mathbf{I3}$).
   \item \textbf{Resolution of the Interface Blind Spot:} Prompts are bounded by typed \texttt{PromptABI} input/output contracts and recursive PBOM dependency trees (Invariant~$\mathbf{I7}$), catching interface breaking changes statically in $\mathcal{O}(1)$ time.
-  \item \textbf{Resolution of Revocation Asymmetry:} While client-side caching in legacy LLMOps tools suffers from 5-minute TTL staleness, Archon's out-of-band invalidation bus synchronizes emergency rollbacks across global edge caches within 0.003~ms (Invariant~$\mathbf{I9}$).
+  \item \textbf{Resolution of Revocation Asymmetry:} While client-side caching in legacy LLMOps tools suffers from 5-minute TTL staleness, Archon's out-of-band invalidation bus synchronizes emergency rollbacks across global edge caches within 0.002~ms (Invariant~$\mathbf{I9}$).
 \end{enumerate}
 
 \section{Open Research Problems}
