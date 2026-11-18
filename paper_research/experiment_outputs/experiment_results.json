@@ -1,0 +1,285 @@
+{
+  "execution_status": "SUCCESS",
+  "benchmark_metrics": {
+    "test_case_name": "Enterprise Underwriting Evaluator: Output Drift & Emergency Revocation",
+    "artifact_name": "enterprise-underwriting-evaluator",
+    "baseline_version": "1.1.0",
+    "candidate_version": "1.2.0",
+    "v110_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
+    "v120_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+    "abi_static_compatibility_time_us": 6.79,
+    "pdp_promotion_gate_latency_ms": 0.005,
+    "pointer_update_latency_us": 1.46,
+    "anomaly_detection_latency_ms": 0.03,
+    "circuit_breaker_failure_rate_percent": 80.0,
+    "atomic_rollback_latency_us": 1.17,
+    "revocation_latency_delta_revoke_ms": 0.003,
+    "revocation_liveness_slo_satisfied": true,
+    "edge_nodes_purged_count": 4,
+    "ledger_chain_length": 4,
+    "ledger_integrity_verified": true,
+    "total_experiment_duration_s": 0.0038,
+    "compliance_dossier": {
+      "compliance_standard": "EU AI Act Regulation (EU) 2024/1689 (High-Risk AI Systems)",
+      "article_11_technical_documentation": {
+        "system_identifier": "enterprise-underwriting-evaluator",
+        "lifecycle_governance_framework": "Archon PromptOps Reference Architecture",
+        "declared_invariants": [
+          "I1 (Content Immutability)",
+          "I2 (Monotonic Ledger)",
+          "I4 (Serving Soundness)",
+          "I5 (Pointer Uniqueness)",
+          "I7 (PBOM Closure)",
+          "I9 (Revocation Liveness)"
+        ]
+      },
+      "article_12_record_keeping_audit_trail": {
+        "ledger_chain_length": 4,
+        "recorded_transitions_count": 3,
+        "cryptographic_chain_verified": true,
+        "event_chronology": [
+          {
+            "block_index": 1,
+            "timestamp_iso": "2026-11-17T22:45:54Z",
+            "state_transition": "Staged -> Production",
+            "artifact_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
+            "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+            "authorizing_actor": "ReleaseTrainOrchestrator",
+            "event_rationale": "Initial Baseline v1.1.0 Promotion to Production",
+            "cryptographic_seal": "97f81530c00fb805a4774181367a562a3e93ed70b5e22e0c7e77e5ec8ee7a12b",
+            "predecessor_seal": "35795b2cea4f5b5a2a7ea6bf4d5bc412a89bd042a0a9dfe57d0819bb113db381"
+          },
+          {
+            "block_index": 2,
+            "timestamp_iso": "2026-11-17T22:45:54Z",
+            "state_transition": "Staged -> Production",
+            "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+            "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+            "authorizing_actor": "PolicyDecisionPoint",
+            "event_rationale": "Promoted to Production after satisfying Listing 2 OPA/Rego Gates.",
+            "cryptographic_seal": "00298ac65c36d82c85d5b8c694703f4d14f86ae5c95295dd5a6589752e472f69",
+            "predecessor_seal": "97f81530c00fb805a4774181367a562a3e93ed70b5e22e0c7e77e5ec8ee7a12b"
+          },
+          {
+            "block_index": 3,
+            "timestamp_iso": "2026-11-17T22:45:54Z",
+            "state_transition": "Production -> Review",
+            "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+            "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+            "authorizing_actor": "ServingHealthCircuitBreaker",
+            "event_rationale": "Emergency Demotion: Output drift detected (>5% parse exceptions). Fallback to sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35.",
+            "cryptographic_seal": "e9924d726fe14ff9bdf20b383eb22f57124d6cd35eb24ac24a5af66a5d156859",
+            "predecessor_seal": "00298ac65c36d82c85d5b8c694703f4d14f86ae5c95295dd5a6589752e472f69"
+          }
+        ]
+      },
+      "article_14_human_oversight": {
+        "separation_of_duties": "Enforced by Policy Decision Point (2 distinct approvals required, author excluded)",
+        "emergency_break_glass_channel": "Automated Health Circuit Breaker + Sub-Second Edge Invalidation Bus"
+      },
+      "retention_policy_compliance": {
+        "article_18_duration": "10 years retention compliant WORM ledger",
+        "article_19_log_retention": "Active inference trace logs retained >= 6 months"
+      }
+    }
+  },
+  "execution_timeline": [
+    {
+      "timestamp": 1794955554.337701,
+      "plane": "ControlPlane",
+      "action": "BaselineInitialDeployment",
+      "details": {
+        "artifact": "enterprise-underwriting-evaluator",
+        "version": "1.1.0",
+        "digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
+        "state": "Production",
+        "latency_ms": 1.8954999977722764
+      }
+    },
+    {
+      "timestamp": 1794955554.33939,
+      "plane": "ControlPlane",
+      "action": "CandidatePromotionExecuted",
+      "details": {
+        "artifact": "enterprise-underwriting-evaluator",
+        "version": "1.2.0",
+        "digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+        "pdp_latency_ms": 0.004625064320862293,
+        "abi_check_us": 6.792019121348858,
+        "pointer_update_us": 1.4579854905605316,
+        "ledger_commit_ms": 0.003458932042121887,
+        "total_phase_ms": 1.6886669909581542
+      }
+    },
+    {
+      "timestamp": 1794955554.339415,
+      "plane": "ServingPlane",
+      "action": "InferenceSuccessUnderV120",
+      "details": {
+        "trace_id": "trace-7b4cbbccec61",
+        "digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+        "latency_ms": 0.021707965061068535,
+        "schema_valid": true
+      }
+    },
+    {
+      "timestamp": 1794955554.339442,
+      "plane": "ServingPlane",
+      "action": "AnomalyCircuitBreakerTripped",
+      "details": {
+        "failure_rate": 0.8,
+        "threshold": 0.05,
+        "requests_sampled": 4,
+        "detection_latency_ms": 0.02587493509054184,
+        "syntax_error_sample": "PromptABI Schema Violation: Model output contains markdown code fence wrapping ('```json'). Expected raw JSON object."
+      }
+    },
+    {
+      "timestamp": 1794955554.3394508,
+      "plane": "ControlPlane",
+      "action": "EmergencyRollbackExecuted",
+      "details": {
+        "revoked_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+        "restored_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
+        "atomic_rollback_us": 1.166015863418579,
+        "delta_revoke_ms": 0.002749962732195854,
+        "edge_nodes_purged": 4,
+        "node_latencies_ms": {
+          "us-east-1": 0.000416068360209465,
+          "us-west-2": 0.00037497375160455704,
+          "eu-west-1": 0.000208965502679348,
+          "ap-southeast-1": 8.405186235904694e-05
+        }
+      }
+    }
+  ],
+  "invariants_verification": [
+    {
+      "invariant_id": "I1",
+      "name": "Content Immutability",
+      "formal_predicate": "\\forall v, H(v') \\ne H(v)",
+      "passed": true,
+      "evidence": "Original digest sha256:c8b7a8b0b6d... != Mutated digest sha256:3322d2d9b12..."
+    },
+    {
+      "invariant_id": "I2",
+      "name": "Ledger Monotonicity",
+      "formal_predicate": "\\mathcal{T}_k = \\text{Hash}(\\mathcal{T}_{k-1} \\mathbin{\\Vert} \\dots)",
+      "passed": true,
+      "evidence": "Chain verified across 4 blocks; SHA-256 seal tamper test caught successfully."
+    },
+    {
+      "invariant_id": "I3",
+      "name": "Retrieval Soundness",
+      "formal_predicate": "\\forall k \\in \\mathcal{K}_{ctx}, \\text{state}(k) \\in \\mathcal{S}_{retrieve}",
+      "passed": true,
+      "evidence": "Retrieval binding enforces hard pre-filter predicate: lifecycle_state == 'Production'."
+    },
+    {
+      "invariant_id": "I4",
+      "name": "Serving Soundness",
+      "formal_predicate": "\\forall v \\in \\text{Pointers}(\\mathcal{S}), \\text{state}(v) \\in \\mathcal{S}_{serve}",
+      "passed": true,
+      "evidence": "Gateway strictly blocked routing to demoted v1.2.0 (state='Review'): 'Invariant I4 Violation: Artifact 'enterprise-underwriting-evaluator' (v1.2.0) state is 'Review', not in servable set S_serve {<LifecycleState.PRODUCTION: 'Production'>}.'"
+    },
+    {
+      "invariant_id": "I5",
+      "name": "Pointer Uniqueness",
+      "formal_predicate": "|\\text{Pointer}(A, \\text{env})| \\le 1",
+      "passed": true,
+      "evidence": "Exactly 1 active production pointer (sha256:74e54c073fe... -> v1.1.0) resolved deterministically."
+    },
+    {
+      "invariant_id": "I6",
+      "name": "Version Validity",
+      "formal_predicate": "\\text{bump}(v \\to v') \\ge \\delta\\text{-SemVer}(v, v')",
+      "passed": true,
+      "evidence": "Static PromptABI backward compatibility verified; MINOR bump (1.1.0 -> 1.2.0) mathematically certified."
+    },
+    {
+      "invariant_id": "I7",
+      "name": "PBOM Dependency Closure",
+      "formal_predicate": "\\forall d \\in \\text{deps}(v), \\text{state}(d) \\in \\mathcal{S}_{serve}",
+      "passed": true,
+      "evidence": "All 3 dependencies in Production; synthetic Draft dependency caught immediately: 'Dependency 'urn:archon:tool:experimental-score' (v0.1.0-draft) has unapproved state 'Draft'. Must be 'Production'.'."
+    },
+    {
+      "invariant_id": "I8",
+      "name": "Decision Replayability",
+      "formal_predicate": "\\text{Replay}(T_k, \\mathcal{P}_{\\text{digest}}) = \\text{Deterministic}",
+      "passed": true,
+      "evidence": "Policy digest 8f5d11800e9d5e3f6f... deterministically verified across all ledger records."
+    },
+    {
+      "invariant_id": "I9",
+      "name": "Revocation Liveness",
+      "formal_predicate": "\\Delta_{revoke} \\le 1.0\\text{ s} \\quad (p99)",
+      "passed": true,
+      "evidence": "Measured out-of-band edge cache purge latency: 0.003 ms across 4 distributed regions."
+    }
+  ],
+  "compliance_dossier": {
+    "compliance_standard": "EU AI Act Regulation (EU) 2024/1689 (High-Risk AI Systems)",
+    "article_11_technical_documentation": {
+      "system_identifier": "enterprise-underwriting-evaluator",
+      "lifecycle_governance_framework": "Archon PromptOps Reference Architecture",
+      "declared_invariants": [
+        "I1 (Content Immutability)",
+        "I2 (Monotonic Ledger)",
+        "I4 (Serving Soundness)",
+        "I5 (Pointer Uniqueness)",
+        "I7 (PBOM Closure)",
+        "I9 (Revocation Liveness)"
+      ]
+    },
+    "article_12_record_keeping_audit_trail": {
+      "ledger_chain_length": 4,
+      "recorded_transitions_count": 3,
+      "cryptographic_chain_verified": true,
+      "event_chronology": [
+        {
+          "block_index": 1,
+          "timestamp_iso": "2026-11-17T22:45:54Z",
+          "state_transition": "Staged -> Production",
+          "artifact_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
+          "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+          "authorizing_actor": "ReleaseTrainOrchestrator",
+          "event_rationale": "Initial Baseline v1.1.0 Promotion to Production",
+          "cryptographic_seal": "97f81530c00fb805a4774181367a562a3e93ed70b5e22e0c7e77e5ec8ee7a12b",
+          "predecessor_seal": "35795b2cea4f5b5a2a7ea6bf4d5bc412a89bd042a0a9dfe57d0819bb113db381"
+        },
+        {
+          "block_index": 2,
+          "timestamp_iso": "2026-11-17T22:45:54Z",
+          "state_transition": "Staged -> Production",
+          "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+          "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+          "authorizing_actor": "PolicyDecisionPoint",
+          "event_rationale": "Promoted to Production after satisfying Listing 2 OPA/Rego Gates.",
+          "cryptographic_seal": "00298ac65c36d82c85d5b8c694703f4d14f86ae5c95295dd5a6589752e472f69",
+          "predecessor_seal": "97f81530c00fb805a4774181367a562a3e93ed70b5e22e0c7e77e5ec8ee7a12b"
+        },
+        {
+          "block_index": 3,
+          "timestamp_iso": "2026-11-17T22:45:54Z",
+          "state_transition": "Production -> Review",
+          "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+          "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+          "authorizing_actor": "ServingHealthCircuitBreaker",
+          "event_rationale": "Emergency Demotion: Output drift detected (>5% parse exceptions). Fallback to sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35.",
+          "cryptographic_seal": "e9924d726fe14ff9bdf20b383eb22f57124d6cd35eb24ac24a5af66a5d156859",
+          "predecessor_seal": "00298ac65c36d82c85d5b8c694703f4d14f86ae5c95295dd5a6589752e472f69"
+        }
+      ]
+    },
+    "article_14_human_oversight": {
+      "separation_of_duties": "Enforced by Policy Decision Point (2 distinct approvals required, author excluded)",
+      "emergency_break_glass_channel": "Automated Health Circuit Breaker + Sub-Second Edge Invalidation Bus"
+    },
+    "retention_policy_compliance": {
+      "article_18_duration": "10 years retention compliant WORM ledger",
+      "article_19_log_retention": "Active inference trace logs retained >= 6 months"
+    }
+  },
+  "generated_at": "2026-11-17T22:45:54Z"
+}

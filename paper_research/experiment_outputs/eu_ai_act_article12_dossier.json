@@ -1,0 +1,63 @@
+{
+  "compliance_standard": "EU AI Act Regulation (EU) 2024/1689 (High-Risk AI Systems)",
+  "article_11_technical_documentation": {
+    "system_identifier": "enterprise-underwriting-evaluator",
+    "lifecycle_governance_framework": "Archon PromptOps Reference Architecture",
+    "declared_invariants": [
+      "I1 (Content Immutability)",
+      "I2 (Monotonic Ledger)",
+      "I4 (Serving Soundness)",
+      "I5 (Pointer Uniqueness)",
+      "I7 (PBOM Closure)",
+      "I9 (Revocation Liveness)"
+    ]
+  },
+  "article_12_record_keeping_audit_trail": {
+    "ledger_chain_length": 4,
+    "recorded_transitions_count": 3,
+    "cryptographic_chain_verified": true,
+    "event_chronology": [
+      {
+        "block_index": 1,
+        "timestamp_iso": "2026-11-17T22:45:54Z",
+        "state_transition": "Staged -> Production",
+        "artifact_digest": "sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35",
+        "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+        "authorizing_actor": "ReleaseTrainOrchestrator",
+        "event_rationale": "Initial Baseline v1.1.0 Promotion to Production",
+        "cryptographic_seal": "97f81530c00fb805a4774181367a562a3e93ed70b5e22e0c7e77e5ec8ee7a12b",
+        "predecessor_seal": "35795b2cea4f5b5a2a7ea6bf4d5bc412a89bd042a0a9dfe57d0819bb113db381"
+      },
+      {
+        "block_index": 2,
+        "timestamp_iso": "2026-11-17T22:45:54Z",
+        "state_transition": "Staged -> Production",
+        "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+        "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+        "authorizing_actor": "PolicyDecisionPoint",
+        "event_rationale": "Promoted to Production after satisfying Listing 2 OPA/Rego Gates.",
+        "cryptographic_seal": "00298ac65c36d82c85d5b8c694703f4d14f86ae5c95295dd5a6589752e472f69",
+        "predecessor_seal": "97f81530c00fb805a4774181367a562a3e93ed70b5e22e0c7e77e5ec8ee7a12b"
+      },
+      {
+        "block_index": 3,
+        "timestamp_iso": "2026-11-17T22:45:54Z",
+        "state_transition": "Production -> Review",
+        "artifact_digest": "sha256:c8b7a8b0b6dc7e72fd3874264cd795b5daf4eb1e002279539d3732333fa71306",
+        "governance_policy_digest": "8f5d11800e9d5e3f6f40833f420ae3e8718a274aff5bc804c1ba478e12cc4836",
+        "authorizing_actor": "ServingHealthCircuitBreaker",
+        "event_rationale": "Emergency Demotion: Output drift detected (>5% parse exceptions). Fallback to sha256:74e54c073fea9d8ab2a0b8549ebee49c32e92df868870c35b380a5d88f76bb35.",
+        "cryptographic_seal": "e9924d726fe14ff9bdf20b383eb22f57124d6cd35eb24ac24a5af66a5d156859",
+        "predecessor_seal": "00298ac65c36d82c85d5b8c694703f4d14f86ae5c95295dd5a6589752e472f69"
+      }
+    ]
+  },
+  "article_14_human_oversight": {
+    "separation_of_duties": "Enforced by Policy Decision Point (2 distinct approvals required, author excluded)",
+    "emergency_break_glass_channel": "Automated Health Circuit Breaker + Sub-Second Edge Invalidation Bus"
+  },
+  "retention_policy_compliance": {
+    "article_18_duration": "10 years retention compliant WORM ledger",
+    "article_19_log_retention": "Active inference trace logs retained >= 6 months"
+  }
+}

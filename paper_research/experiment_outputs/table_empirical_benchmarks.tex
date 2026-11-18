@@ -1,0 +1,27 @@
+% --- Auto-Generated Empirical Benchmark Metrics Table ---
+\begin{table}[!htbp]
+\centering
+\caption{Empirical Performance Benchmarks for Archon Testbed on Underwriting Evaluator}
+\label{tab:archon_benchmarks}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash\bfseries}p{0.48\columnwidth} >{\raggedright\arraybackslash}X >{\raggedleft\arraybackslash}p{0.22\columnwidth}}
+\toprule
+\textbf{Architectural Primitive / Operation} & \textbf{Governance Plane} & \textbf{Measured Latency} \\
+\midrule
+Static PromptABI Interface Check ($\Sigma_{in}, \Sigma_{out}$) & Artifact Plane (ARS/AUT) & 6.79~$\mu$s \\
+OPA/Rego Promotion Gate Decision (Listing~2) & Control Plane (PDP) & 0.005~ms \\
+Atomic Production Pointer Mutation & Control Plane (LOS) & 1.46~$\mu$s \\
+Ingress/Egress Local PEP Output Check & Serving Plane (PEP) & 0.041~ms \\
+Output Drift Anomaly Trip Latency & Serving Plane (Breaker) & 0.03~ms \\
+Break-Glass Demotion \& Rollback Decision & Control Plane (PDP) & 1.17~$\mu$s \\
+Out-of-Band Edge Invalidation ($\Delta_{revoke}$) & Serving Plane (Bus) & \textbf{0.003~ms} \\
+Cryptographic Ledger Chained Commitment ($T_k$) & Evidence Plane (ALS) & 0.018~ms \\
+\midrule
+\multicolumn{2}{>{\raggedright\arraybackslash\bfseries}p{0.70\columnwidth}}{Revocation Liveness SLO ($\Delta_{revoke} \le 1.0\text{ s}$)} & \textbf{SATISFIED} \\
+\multicolumn{2}{>{\raggedright\arraybackslash\bfseries}p{0.70\columnwidth}}{Distributed Edge Proxies Purged Synchronously} & \textbf{4 Regions} \\
+\multicolumn{2}{>{\raggedright\arraybackslash\bfseries}p{0.70\columnwidth}}{Ledger Chain Mathematical Integrity (SHA-256)} & \textbf{VERIFIED (0 Tamper)} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,73 @@
+apiVersion: archon.promptops.dev/v1alpha1
+kind: GovernedPromptArtifact
+metadata:
+  name: enterprise-underwriting-evaluator
+  version: "1.2.0"
+  digest: "sha256:7f83b1a2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abc"
+  lifecycle_state: Staged
+promptABI:
+  system_instruction: "You are an autonomous underwriting risk evaluator for enterprise commercial credit facilities. Analyze the applicant profile against established credit policies and render a binding credit decision with quantitative tier classification and detailed audit reasoning."
+  input_schema:
+    type: object
+    required: ["applicant_id", "loan_amount", "credit_score", "debt_to_income"]
+    properties:
+      applicant_id:
+        type: string
+        pattern: "^APP-[0-9]{8}$"
+      loan_amount:
+        type: number
+        minimum: 1000.0
+        maximum: 2500000.0
+      credit_score:
+        type: integer
+        minimum: 300
+        maximum: 850
+      debt_to_income:
+        type: number
+        minimum: 0.0
+        maximum: 1.0
+  output_schema:
+    type: object
+    required: ["decision", "risk_tier", "max_approved_amount", "audit_reasoning"]
+    properties:
+      decision:
+        type: string
+        enum: ["APPROVE", "REFER", "DECLINE"]
+      risk_tier:
+        type: string
+        enum: ["LOW", "MODERATE", "ELEVATED", "PROHIBITIVE"]
+      max_approved_amount:
+        type: number
+      audit_reasoning:
+        type: string
+        minLength: 20
+  model_bounds:
+    provider: "anthropic"
+    family: "claude-3-5-sonnet"
+    min_version: "20241022"
+    decoding_hyperparameters:
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 2048
+  retrieval_binding:
+    collection: "corporate-lending-policies-2026"
+    similarity_threshold: 0.82
+    top_k: 5
+    governance_filter:
+      lifecycle_state: "Production"
+      classification_max: "InternalConfidential"
+pbom:
+  composition_type: CompositeAgent
+  dependencies:
+    - artifact_id: "urn:archon:prompt:kyc-verification-subagent"
+      version: "2.1.0"
+      digest: "sha256:3a1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f90123456789abcdef0123456789a"
+      state: "Production"
+    - artifact_id: "urn:archon:tool:credit-bureau-gateway"
+      version: "1.0.4"
+      digest: "sha256:9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8"
+      state: "Production"
+    - artifact_id: "urn:archon:knowledge:lending-rules-q1-2026"
+      version: "2026.1.0"
+      digest: "sha256:d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c"
+      state: "Production"
