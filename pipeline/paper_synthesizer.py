@@ -136,8 +136,10 @@ These empirical results substantiate the resolution of the four structural indus
             else:
                 raise RuntimeError("Could not find insertion anchor '\\section{Open Research Problems}' in tex file.")
 
-        # Also update Contributions list in Section 1.3 if not already updated
-        if "Prototype Implementation & Empirical Testbed" not in updated_content:
+        # Also update Contributions list in Section 1.3 if not already updated.
+        # The manuscript stores the ampersand escaped (\&), so match that form;
+        # matching a bare "&" never succeeds and re-inserts the bullet every run.
+        if r"Prototype Implementation \& Empirical Testbed" not in updated_content:
             contrib_target = r"\item \textbf{Open Research Roadmap:}"
             contrib_insert = (
                 r"\item \textbf{Prototype Implementation \& Empirical Testbed (Archon):} "
@@ -153,4 +155,59 @@ These empirical results substantiate the resolution of the four structural indus
         with open(self.tex_path, "w", encoding="utf-8") as f:
             f.write(updated_content)
 
+        return True
+
+    @staticmethod
+    def generate_ieee_walkthrough(results: Dict[str, Any]) -> str:
+        """Builds the IEEE manuscript's Section 6 walkthrough list from measured metrics."""
+        metrics = results.get("benchmark_metrics", {})
+        pdp_ms = metrics.get("pdp_promotion_gate_latency_ms", 0.0)
+        anom_ms = metrics.get("anomaly_detection_latency_ms", 0.0)
+        fail_pct = metrics.get("circuit_breaker_failure_rate_percent", 0.0)
+        rb_us = metrics.get("atomic_rollback_latency_us", 0.0)
+        nodes_count = metrics.get("edge_nodes_purged_count", 4)
+        delta_revoke_ms = metrics.get("revocation_latency_delta_revoke_ms", 0.0)
+        chain_len = metrics.get("ledger_chain_length", 4)
+        baseline = metrics.get("baseline_version", "1.1.0")
+        candidate = metrics.get("candidate_version", "1.2.0")
+        fence = r"\textasciigrave\textasciigrave\textasciigrave"
+
+        return "\n".join([
+            r"\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]",
+            rf"  \item \textbf{{Baseline Deployment:}} Version \texttt{{v{baseline}}} initialized in \texttt{{Production}} with approved PBOM dependencies.",
+            rf"  \item \textbf{{Staged Promotion Gate:}} Version \texttt{{v{candidate}}} promoted after passing Listing~2 OPA/Rego gates in {pdp_ms:.3f}~ms.",
+            rf"  \item \textbf{{Output Drift Induction:}} Model provider silently wraps JSON in markdown code fences (\texttt{{{fence} json ... {fence}}}).",
+            rf"  \item \textbf{{PEP Detection \& Circuit Breaking:}} Gateway PEP detects grammar fault; circuit breaker trips in {anom_ms:.2f}~ms (${fail_pct:.0f}\%$ error rate).",
+            rf"  \item \textbf{{Break-Glass Demotion \& Rollback:}} v{candidate} demoted to \texttt{{Review}}; \texttt{{@production}} pointer atomically restored to v{baseline} in {rb_us:.2f}~$\mu$s.",
+            rf"  \item \textbf{{Sub-Second Invalidation Bus:}} All {nodes_count} distributed edge proxies purged in \textbf{{{delta_revoke_ms:.3f}~ms}} ($\Delta_{{revoke}} \ll 1.0\text{{ s}}$).",
+            rf"  \item \textbf{{Cryptographic Ledger Commitment:}} Event hashed and appended to block \#{chain_len - 1} of the ledger; EU AI Act Article~12 dossier projected.",
+            r"\end{enumerate}",
+        ])
+
+    def update_ieee_tex_file(self, ieee_tex_path: str = "governed_artifacts_ieee_twoside.tex") -> bool:
+        """Refreshes the measured values in the IEEE manuscript's Section 6 walkthrough.
+
+        Replaces the first enumerate list after the Section 6 header, leaving the rest
+        of the hand-maintained IEEE manuscript untouched.
+        """
+        path = Path(ieee_tex_path)
+        if not path.exists():
+            raise FileNotFoundError(f"IEEE manuscript not found at {path}")
+
+        tex = path.read_text(encoding="utf-8")
+        header = r"\section{Prototype Implementation \& Empirical Evaluation}"
+        start_header = tex.find(header)
+        if start_header == -1:
+            raise RuntimeError(f"Could not find IEEE section header '{header}'.")
+        begin = tex.find(r"\begin{enumerate}", start_header)
+        end_marker = r"\end{enumerate}"
+        end = tex.find(end_marker, begin)
+        next_section = tex.find(r"\section{", start_header + len(header))
+        if begin == -1 or end == -1 or (next_section != -1 and end > next_section):
+            raise RuntimeError("Could not locate the walkthrough list in the IEEE Section 6.")
+
+        new_list = self.generate_ieee_walkthrough(self.load_results())
+        updated = tex[:begin] + new_list + tex[end + len(end_marker):]
+        if updated != tex:
+            path.write_text(updated, encoding="utf-8")
         return True

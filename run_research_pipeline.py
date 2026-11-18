@@ -74,6 +74,8 @@ def run_paper_update_phase() -> bool:
     synthesizer = PaperSynthesizer()
     success = synthesizer.update_tex_file()
     print(f"[OK] Successfully updated 'governed_artifacts_survey.tex' with empirical evaluation section.")
+    success = synthesizer.update_ieee_tex_file() and success
+    print(f"[OK] Refreshed measured values in 'governed_artifacts_ieee_twoside.tex' Section 6 walkthrough.")
     return success
 
 

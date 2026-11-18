@@ -302,11 +302,11 @@ pbom_closure_valid {
 To validate Archon empirically, we executed the canonical failure walkthrough scenario on an operational testbed:
 \begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
   \item \textbf{Baseline Deployment:} Version \texttt{v1.1.0} initialized in \texttt{Production} with approved PBOM dependencies.
-  \item \textbf{Staged Promotion Gate:} Version \texttt{v1.2.0} promoted after passing Listing~2 OPA/Rego gates in 0.005~ms.
+  \item \textbf{Staged Promotion Gate:} Version \texttt{v1.2.0} promoted after passing Listing~2 OPA/Rego gates in 0.019~ms.
   \item \textbf{Output Drift Induction:} Model provider silently wraps JSON in markdown code fences (\texttt{\textasciigrave\textasciigrave\textasciigrave json ... \textasciigrave\textasciigrave\textasciigrave}).
-  \item \textbf{PEP Detection \& Circuit Breaking:} Gateway PEP detects grammar fault; circuit breaker trips in 0.03~ms ($80\%$ error rate).
-  \item \textbf{Break-Glass Demotion \& Rollback:} v1.2.0 demoted to \texttt{Review}; \texttt{@production} pointer atomically restored to v1.1.0 in 1.17~$\mu$s.
-  \item \textbf{Sub-Second Invalidation Bus:} All 4 distributed edge proxies purged in \textbf{0.003~ms} ($\Delta_{revoke} \ll 1.0\text{ s}$).
+  \item \textbf{PEP Detection \& Circuit Breaking:} Gateway PEP detects grammar fault; circuit breaker trips in 0.10~ms ($80\%$ error rate).
+  \item \textbf{Break-Glass Demotion \& Rollback:} v1.2.0 demoted to \texttt{Review}; \texttt{@production} pointer atomically restored to v1.1.0 in 4.00~$\mu$s.
+  \item \textbf{Sub-Second Invalidation Bus:} All 4 distributed edge proxies purged in \textbf{0.009~ms} ($\Delta_{revoke} \ll 1.0\text{ s}$).
   \item \textbf{Cryptographic Ledger Commitment:} Event hashed and appended to block \#3 of the ledger; EU AI Act Article~12 dossier projected.
 \end{enumerate}
 
