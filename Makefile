@@ -31,9 +31,9 @@ latex:
 pdf:
 	$(PYTHON) $(PIPELINE) -i "$(DOCX)" -o "$(TEX)" --pdf
 
-## Clean generated auxiliary and temporary files
+## Clean ephemeral TeX compiler lock files (preserves shared .aux/.log/.out/.synctex for co-writers)
 clean:
-	rm -f *.aux *.log *.out *.toc *.bbl *.blg *.fls *.fdb_latexmk *.synctex.gz *.xdv
+	rm -f *.fls *.fdb_latexmk *.xdv
 
 help:
 	@echo "Available targets:"

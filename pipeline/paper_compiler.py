@@ -45,7 +45,7 @@ class PaperCompiler:
         print(f"[compiler] Compiling {self.tex_path.name} -> {self.pdf_path.name} using {name} ({exe})...")
 
         if name == "tectonic":
-            cmd = [exe, str(self.tex_path)]
+            cmd = [exe, "-k", "--keep-logs", "--synctex", str(self.tex_path)]
         elif name == "latexmk":
             cmd = [exe, "-pdf", "-interaction=nonstopmode", str(self.tex_path)]
         else:

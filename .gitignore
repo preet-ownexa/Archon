@@ -9,7 +9,7 @@ __pycache__/
 *.so
 .Python
 
-# OS & Editor
+# OS & Editor temporary files
 .DS_Store
 .DS_Store?
 ._*
@@ -17,17 +17,8 @@ __pycache__/
 .Trashes
 ehthumbs.db
 Thumbs.db
-.idea/
-.vscode/
 
-# LaTeX auxiliary files (preserve PDFs and TeX sources)
-*.aux
-*.log
-*.out
-*.toc
-*.bbl
-*.blg
+# Ephemeral TeX engine artifacts (Auxiliary files: .aux, .log, .out, .toc, .bbl, .synctex.gz are shared for co-writers)
+*.xdv
 *.fls
 *.fdb_latexmk
-*.synctex.gz
-*.xdv
