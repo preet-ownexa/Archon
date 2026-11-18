@@ -1,0 +1,368 @@
+\documentclass[10pt,journal,compsoc,twoside]{IEEEtran}
+
+% --- Essential Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{listings}
+
+% --- Color Palette ---
+\definecolor{navyprimary}{HTML}{1B365D}
+\definecolor{tealaccent}{HTML}{006D77}
+\definecolor{statusgreen}{HTML}{16A34A}
+\definecolor{statusyellow}{HTML}{D97706}
+\definecolor{statusred}{HTML}{DC2626}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeborder}{HTML}{CBD5E1}
+
+\newcommand{\statusfull}{\textbf{\color{statusgreen}[$\bullet$]}}
+\newcommand{\statuspart}{\textbf{\color{statusyellow}[$\circ$]}}
+\newcommand{\statusnone}{\textbf{\color{statusred}[$\times$]}}
+
+% --- Listings Configuration ---
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  tabsize=2
+}
+
+\begin{document}
+
+\title{Governed Artifacts: A Survey of Lifecycle and Governance Approaches for Prompt and Multimodal Artifacts in Enterprise AI Systems}
+
+\author{Anonymous Author(s) --- IEEE Submission for Double-Blind Peer Review\\
+Department of Computer Science \& Software Engineering}
+
+\markboth{IEEE Transactions on Software Engineering / IEEE Software (Under Review)}{Anonymous Author(s): Governed Artifacts: Lifecycle \& Governance Approaches for Promptware}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Enterprise deployments of Large Language Model (LLM) architectures increasingly rely on natural-language prompts, retrieved context, and multimodal conditioning inputs as the primary mechanisms to direct system behavior. However, unlike traditional source code and machine learning models, prompt artifacts lack a systematic governance framework across their operational lifecycle. This survey reviews prompt and multimodal artifact management across four converging literature domains: (1)~LLMOps and prompt management platforms, (2)~DevOps-derived governance primitives and infrastructure-as-code, (3)~governed and access-aware retrieval-augmented generation (RAG), and (4)~AI regulatory compliance frameworks. Using a structured, non-exhaustive multivocal literature review (MLR) approach over 49 cited sources, we analyze literature and enterprise tooling across a six-dimension governance taxonomy: versioning semantics, lifecycle state management, policy enforcement, retrieval-time governance, provenance and auditability, and regulatory traceability. Based on published technical documentation, existing commercial platforms support basic versioning and deployment environment tagging but exhibit critical architectural vulnerabilities: informal environment tags lacking policy enforcement (the Tag Fallacy), retrieval engines oblivious to document lifecycle approval states (the Retrieval Governance Gap), prompt templates stored as unvalidated raw strings without static interface contracts (the Interface Blind Spot), and client-side prompt caching without synchronous revocation channels (Revocation Asymmetry). To address these gaps, we synthesize Archon, a conceptual reference architecture that defines the contract schemas, policy-gated state transitions, and provenance primitives required for end-to-end prompt governance, and empirically evaluate its operational testbed on a canonical enterprise credit underwriting failure walkthrough.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Prompt engineering, LLMOps, software governance, retrieval-augmented generation, multi-agent systems, Policy-as-Code, PromptOps, reference architecture, Systematization of Knowledge.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\section{Introduction}
+
+\IEEEPARstart{I}{n} contemporary enterprise software engineering, Large Language Models (LLMs) are no longer deployed merely as stateless text generators or basic conversational interfaces. Instead, they function as central cognitive processing units driving complex, stateful control flows. Modern agentic systems rely on specialized cognitive execution frameworks:
+\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Reasoning and Acting (ReAct):} Yao et al.~\cite{yao2023react} formalize a paradigm that synergizes natural-language reasoning traces with environmental actions in an interleaved loop. In ReAct, an LLM generates verbal thoughts ($a_t \in L$) alongside concrete tool invocations ($a_t \in A$), allowing the system to dynamically update execution plans, query external knowledge bases, and recover from execution exceptions.
+  \item \textbf{Verbal Reinforcement Learning (Reflexion):} Shinn et al.~\cite{shinn2023reflexion} establish a verbal reinforcement learning paradigm that replaces parameter gradient updates with natural-language self-reflections. When an agent encounters execution errors or failing task evaluations, a self-reflection model evaluates trajectory feedback and generates a ``semantic gradient''---an actionable textual critique---which is stored in an episodic memory buffer ($mem$) to guide decision-making in subsequent trials.
+  \item \textbf{Generative Agent Architectures:} Park et al.~\cite{park2023generative} extend LLM cognitive capabilities by embedding agents in interactive environments powered by a tripartite architecture: a long-term natural-language Memory Stream tracking observations and events, a Reflection Engine that recursively synthesizes higher-level thoughts into reflection trees, and a hierarchical Planning Module that decomposes agendas from daily objectives down to minute-by-minute actions.
+  \item \textbf{Virtual Context Management (MemGPT):} Packer et al.~\cite{packer2023memgpt} draw an explicit architectural analogy between LLMs and operating systems, addressing fixed context window limitations by implementing virtual memory management. MemGPT structures the LLM context window into main context (system instructions, working memory, and a FIFO message queue) and external context (recall storage and archival storage), using autonomous function calls to swap dynamic state in and out of working memory.
+\end{enumerate}
+
+Across these frameworks, natural-language prompts, context streams, and memory buffers cease to be passive textual strings. Instead, they constitute \textbf{promptware}---executable software configuration artifacts that directly govern program execution paths, tool parameterization, and transaction boundaries.
+
+\subsection{The Enterprise Governance Void}
+
+Despite the operational centrality of promptware, current enterprise software engineering practices manage these assets through informal, unvalidated mechanisms. Whereas traditional software development enforces compiler type safety, static program analysis, semantic versioning contracts (SemVer), and continuous integration (CI) test suites, promptware assets remain predominantly managed as raw string literals embedded inside application source code, unvalidated JSON files in configuration repositories, or mutable text fields tagged with informal environment labels in observability dashboards.
+
+This operational disconnect exposes enterprise architectures to several distinct vulnerabilities:
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Silent Behavioral and Interface Drift:} Unlike compiled code, natural language lacks formal type systems or interface contracts. Textual modifications intended to refine conversational tone frequently induce unmonitored regressions in downstream components, altering output JSON formatting, tool invocation schemas, or confidence thresholds.
+  \item \textbf{Ungated Lifecycle State Transitions:} Deployment environment tags (\texttt{dev}, \texttt{staging}, \texttt{prod}) in current LLMOps tools operate as advisory metadata labels rather than policy-enforced deployment gates. Unvetted or deprecated prompt variants can be resolved and served in production without cryptographic verification, evaluation scorecard thresholds, or dual-person approval quorums.
+  \item \textbf{Retrieval-Time State Obliviousness:} In Retrieval-Augmented Generation (RAG) architectures, vector databases enforce tenant isolation and role-based access controls over document collections, but operate completely blind to document governance states. Unreviewed draft chunks or quarantined knowledge base documents remain semantically indexable alongside production assets, permitting outdated or untrusted context to be injected directly into model inference prompts.
+  \item \textbf{Lack of Transitive Dependency Tracking:} Multi-agent architectures decompose complex tasks across networks of specialized agents. Because prompt interfaces remain untyped natural-language contracts, modifying a sub-agent's prompt can alter its output formatting or confidence score distribution. Without a Prompt Bill of Materials (PBOM) to compute the transitive closure of dependencies across multi-agent graphs, promoting a single sub-agent prompt silently destabilizes the entire agent network.
+\end{itemize}
+
+To resolve these challenges, software engineering research must formalize \textbf{PromptOps}: a systems-level governance discipline that treats prompt templates, multimodal conditioning inputs, and agent state streams as first-class, policy-gated, and cryptographically auditable software artifacts.
+
+\subsection{Contributions of This Survey}
+
+Following a classic Systematization of Knowledge (SoK) arc, the primary contributions are:
+\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Structured Literature Review:} We conduct a structured, non-exhaustive multivocal literature review synthesizing 49 cited sources across peer-reviewed academic venues, technical preprints, LLMOps platform documentation, hyperscaler AI suites, and statutory regulatory frameworks.
+  \item \textbf{Six-Dimension Governance Taxonomy:} We establish a rigorous classification framework covering Versioning Semantics, Lifecycle State Management, Policy Enforcement, Retrieval-Time Governance, Provenance \& Audit, and Regulatory Traceability.
+  \item \textbf{Comparative Evaluation Matrix \& Gap Diagnosis:} We evaluate sixteen commercial platforms, hyperscaler AI suites, open-source frameworks, and academic proposals against our six-dimension taxonomy, diagnosing four structural industry gaps: the Tag Fallacy, the Retrieval Governance Gap, the Interface Blind Spot, and Revocation Asymmetry.
+  \item \textbf{Reference Architecture \& Synthesis (Archon):} To close these diagnosed gaps, we synthesize Archon, a conceptual reference architecture that defines the contract schemas, policy-gated state transitions, and provenance primitives required for end-to-end prompt governance, mapping them onto cloud-native primitives across four conceptual planes.
+  \item \textbf{Concrete Specifications \& Systems Trade-offs:} We provide concrete enterprise specifications (a PromptABI + PBOM YAML manifest and an OPA/Rego promotion gate), trace a step-by-step failure and emergency revocation walkthrough, and explicitly analyze real-world systems engineering trade-offs.
+  \item \textbf{Prototype Implementation \& Empirical Evaluation:} We implement an operational software testbed for the Archon reference architecture and evaluate it against a canonical enterprise credit underwriting test case, demonstrating sub-microsecond static PromptABI checking, sub-millisecond edge cache invalidation ($\Delta_{revoke} < 1.0\text{ ms}$), and formal verification of all nine safety invariants ($\mathbf{I1}$--$\mathbf{I9}$).
+  \item \textbf{Open Research Roadmap:} We identify five unresolved open research challenges---ranging from decidable breaking change verification to zero-knowledge audit ledgers.
+\end{enumerate}
+
+\section{Background and Related Surveys}
+
+\subsection{Formal Definitions and Mathematical Notations}
+
+To eliminate ambiguity across software engineering and artificial intelligence paradigms, we define the mathematical primitives governing prompt artifacts across their operational lifecycle:
+\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Static Prompt Artifact Version ($A_p$):} An immutable, content-addressed tuple:
+  \[
+    A_p = \langle S_{sys}, T_{usr\_schema}, K_{retrieval\_config}, \Theta_{param} \rangle
+  \]
+  where $S_{sys} \in \Sigma^*$ represents the static system instruction template; $T_{usr\_schema}$ denotes the typed input variable schema; $K_{retrieval\_config}$ defines retrieval query parameters; and $\Theta_{param}$ represents runtime model parameter bounds (e.g., temperature $T$, top-$p$, max token limits). The content digest $\text{digest}(A_p) = H(\text{canonical}(A_p))$ permanently binds static artifact content (satisfying Invariant $\mathbf{I1}$).
+  \item \textbf{Dynamic Rendered Execution Instance ($I_p$):} A runtime execution instance:
+  \[
+    I_p = \langle \text{digest}(A_p), T_{usr\_values}, \{\text{digest}(k_i)\}_{k_i \in K_{ctx}}, \text{timestamp}, \text{trace\_id} \rangle
+  \]
+  capturing static version digest $\text{digest}(A_p)$, dynamic input variable bindings $T_{usr\_values}$, and retrieved document chunk digests for runtime auditability.
+  \item \textbf{Operational States ($\mathcal{S}$) and Active Sets ($S_{serve}, S_{retrieve}$):}
+  \[
+    \mathcal{S} = \{\text{Draft}, \text{Review}, \text{Staged}, \text{Production}, \text{Deprecated}, \text{Archived}\}
+  \]
+  $S_{serve} \subseteq \mathcal{S}$: Active serving state set ($\{\text{Production}\}$, or $\{\text{Production}, \text{Staged}\}$ during canaries). $S_{retrieve} \subseteq \mathcal{S}$: Active retrieval state set ($\{\text{Production}\}$).
+  \item \textbf{Guarded Transition System ($\mathcal{L}$):} A guarded automaton governing state changes:
+  \[
+    \mathcal{L} = \langle \mathcal{S}, \Sigma_{trans}, \mathcal{G}, s_0, \mathcal{S}_{term} \rangle
+  \]
+  where $\mathcal{G}: \mathcal{S} \times \Sigma_{trans} \times \text{Context} \to \{\text{Allow}, \text{Deny}\}$ represents policy and evaluation guards (PDP predicates), $s_0 = \text{Draft}$, and $\mathcal{S}_{term} = \{\text{Archived}\}$.
+  \item \textbf{Artifact Versioning Semantics ($\mathcal{V}_p$):} A mapping $\mathcal{V}_p: A_p \to \mathbb{N} \times \mathbb{N} \times \mathbb{N}$.
+  \item \textbf{Policy-as-Code Evaluation ($\mathcal{P}$):} A boolean evaluation function $\mathcal{P}(A_p, E_{eval}) \to \{\text{Pass}, \text{Fail}\}$ executing declarative rules against evaluation scorecards $E_{eval}$.
+  \item \textbf{Cryptographic Provenance Trace ($\mathcal{T}$):} An immutable ledger entry:
+  \[
+    \mathcal{T}_k = \text{Hash}(\mathcal{T}_{k-1} \mathbin{\Vert} \text{ID}_A \mathbin{\Vert} \text{Actor} \mathbin{\Vert} \Delta A_p \mathbin{\Vert} \text{Timestamp} \mathbin{\Vert} E_{eval})
+  \]
+\end{enumerate}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Scope Comparison with Related Survey Literature}
+\label{tab:scope_comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Survey Focus Domain} & \textbf{Representative References} & \textbf{Core Analytical Scope} & \textbf{Fundamental Limitation Addressed by This Work} \\
+\midrule
+Prompt Engineering Techniques & Liu et al.~\cite{liu2023pretrain}, Zhou et al.~\cite{zhou2023ape} & Taxonomies of prompting strategies (CoT, Few-Shot, APE) for text accuracy. & Treats prompts as ad-hoc strings; ignores software versioning, lifecycle state, and enterprise auditability. \\
+Traditional MLOps & Kreuzberger et al.~\cite{kreuzberger2023mlops}, Symeonidis et al.~\cite{symeonidis2022mlops} & Weight tracking, hyperparameter tuning, feature stores, and model registries. & Assumes weights are the primary binary asset; lacks abstractions for prompt templates and dynamic context. \\
+LLMOps \& Telemetry & LangSmith~\cite{langsmith2026}, MLflow~\cite{mlflow2026}, Weave~\cite{weave2026} & Runtime tracing, latency monitoring, cost management, un-gated environment tagging. & Focuses on passive monitoring; lacks policy-gated state machines and synchronous revocation ($\Delta_{revoke}$). \\
+Secure RAG & Xu et al.~\cite{securerag2026}, Mu et al.~\cite{mu2026securerag} & RBAC/ABAC filtering, poisoning defenses, and permission boundaries in vector DBs. & Evaluates user permissions but misses governance-state filtering (approval state gating). \\
+Prompt Governance Studies & Neumann et al.~\cite{neumann2026facct}, Li et al.~\cite{promptware2025}, Kim~\cite{kim2026nldp}, Mushkani~\cite{mushkani2026commons} & Governance critiques, empirical studies of repositories, declarative prompts. & Address prompt management; do not specify policy-gated state machines, retrieval gating, or regulatory tracing. \\
+\midrule
+\textbf{This Work (PromptOps)} & \textbf{Archon Framework} & \textbf{Six-dimension taxonomy, lifecycle, retrieval, audit primitives, prototype evaluation.} & \textbf{Provides unified taxonomy, reference architecture, and empirical proof of formal invariants.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Review Methodology}
+
+To synthesize academic literature alongside industry state of the art, we adopt a Multivocal Literature Review (MLR) approach~\cite{garousi2019mlr}, building on systematic literature review guidelines~\cite{kitchenham2007slr}. Candidate sources were identified through keyword searches across ACM Digital Library, IEEE Xplore, arXiv, and Scopus, supplemented by targeted searches for industry documentation and regulatory standards.
+
+\section{Taxonomy of Governance Dimensions}
+
+To systematically evaluate candidate systems and establish formal lifecycle controls, we establish a \textbf{Six-Dimension Governance Taxonomy}:
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Dimension 1: Versioning Semantics \& Interface Contracts:} Decouples static interface compatibility (\texttt{PromptABI}: $\Sigma_{in}, \Sigma_{out}, \text{tools}, \Theta_{model}$) from empirical behavior ($\delta$-SemVer certified via non-inferiority testing).
+  \item \textbf{Dimension 2: Lifecycle State Management \& Safety Invariants:} Guarded Transition System ($\mathcal{L}$) enforcing nine formal invariants ($\mathbf{I1}$--$\mathbf{I9}$):
+  \begin{itemize}[leftmargin=1.0em, itemsep=1pt]
+    \item $\mathbf{I1}$ (Content Immutability): $\forall v, \text{digest}(v)$ binds content permanently.
+    \item $\mathbf{I2}$ (Ledger Monotonicity): Transition ledger entries are append-only and cryptographically chained.
+    \item $\mathbf{I3}$ (Retrieval Soundness): No version $v \notin S_{retrieve}$ is ever indexed or returned in active retrieval.
+    \item $\mathbf{I4}$ (Serving Soundness): No version $v \notin S_{serve}$ is ever resolved by model gateways for inference.
+    \item $\mathbf{I5}$ (Pointer Uniqueness): $\le 1$ Production pointer per (artifact, environment) tuple.
+    \item $\mathbf{I6}$ (Version Validity): Declared bump $\ge$ measured empirical behavioral delta.
+    \item $\mathbf{I7}$ (Dependency Closure): Composite artifacts depend exclusively on dependencies in $S_{serve}$.
+    \item $\mathbf{I8}$ (Decision Replayability): Transitions can be reconstructed from recorded policy digests.
+    \item $\mathbf{I9}$ (Revocation Liveness): Emergency rollback terminates within $\Delta_{revoke} \le 1.0\text{ s}$.
+  \end{itemize}
+  \item \textbf{Dimension 3: Policy Enforcement \& Decoupled Architecture:} Decoupled Policy Decision Points (PDP) enforcing declarative Policy-as-Code (OPA/Rego) before pointer mutation.
+  \item \textbf{Dimension 4: Retrieval-Time Governance (Lifecycle-Gated RAG):} Hard pre-filter predicates in vector queries combined with state-partitioned HNSW partial indexes.
+  \item \textbf{Dimension 5: Provenance, Auditability \& Asymmetric Revocation:} Append-only cryptographically chained ledger and low-latency invalidation bus ($\Delta_{revoke} \le 1.0\text{ s}$).
+  \item \textbf{Dimension 6: Regulatory Traceability \& Compliance Drift:} Point-in-time compliance dossier projections (EU AI Act Article 12 / Annex IV) and counterfactual Policy Replay.
+\end{itemize}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Comparative Evaluation Matrix Across Governance Taxonomy Dimensions}
+\label{tab:comparative_matrix}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{0.18\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Platform / System Category} & \textbf{D1: Versioning} & \textbf{D2: Lifecycle} & \textbf{D3: Policy} & \textbf{D4: Retrieval} & \textbf{D5: Provenance} & \textbf{D6: Compliance} \\
+\midrule
+LangSmith~\cite{langsmith2026} & \statuspart{} Git/Hash tags & \statuspart{} Env Tags (dev/prod) & \statusnone{} Manual UI & \statusnone{} Unsupported & \statuspart{} Tracing logs & \statusnone{} Unsupported \\
+PromptLayer~\cite{promptlayer2026} & \statuspart{} SemVer strings & \statuspart{} Env Tags & \statusnone{} Manual UI & \statusnone{} Unsupported & \statuspart{} Audit log & \statusnone{} Unsupported \\
+W\&B Weave~\cite{weave2026} & \statuspart{} Artifact digests & \statuspart{} Alias tags & \statusnone{} Manual UI & \statusnone{} Unsupported & \statuspart{} Lineage graph & \statusnone{} Unsupported \\
+Langfuse~\cite{langfuse2026} & \statuspart{} Version numbers & \statuspart{} Labels & \statusnone{} Manual UI & \statusnone{} Unsupported & \statuspart{} Trace logs & \statusnone{} Unsupported \\
+MLflow Model Registry~\cite{mlflow2026} & \statuspart{} Stage models (depr.) & \statuspart{} Depr. Stage Tags & \statusnone{} Manual UI & \statusnone{} Unsupported & \statuspart{} Experiment log & \statusnone{} Unsupported \\
+OPA / Kyverno~\cite{opa2024,kyverno2026} & \statusnone{} Policy-only & \statuspart{} K8s Rollouts & \statusfull{} Policy-as-Code & \statusnone{} Unsupported & \statusfull{} Signed bundles & \statuspart{} OSCAL mapping \\
+OCI Registries~\cite{oci2024} & \statusfull{} Content Digest & \statuspart{} Mutable Tags & \statuspart{} Image Signing & \statusnone{} Unsupported & \statusfull{} Immutable Digests & \statusnone{} Unsupported \\
+Vector Engines (Pinecone/Cerbos) & \statusnone{} Unsupported & \statusnone{} Unsupported & \statuspart{} ABAC/RBAC PEP & \statuspart{} Permission-Only & \statuspart{} Access logs & \statusnone{} Unsupported \\
+Agent Frameworks (LangGraph/CrewAI) & \statusnone{} Plain strings & \statuspart{} State Graph Only & \statusnone{} Unsupported & \statusnone{} Unsupported & \statuspart{} Checkpointer logs & \statusnone{} Unsupported \\
+\midrule
+\textbf{Archon Prototype (This Work)} & \statusfull{} \textbf{PromptABI} & \statusfull{} \textbf{GTS (I1--I9)} & \statusfull{} \textbf{OPA/Rego Gate} & \statusfull{} \textbf{Gated Pre-Filter} & \statusfull{} \textbf{Chained Ledger} & \statusfull{} \textbf{EU AI Act Art.~12} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Archon Reference Architecture}
+
+Archon organizes governance responsibilities across four distinct, decoupled conceptual planes:
+\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Control \& Policy Plane:} Manages the state machine ($\mathcal{L}$), delegates decisions to an external Policy Decision Point (PDP) executing declarative OPA/Rego policies, and enforces dual-person separation of duties.
+  \item \textbf{Artifact \& Dependency Plane:} Enforces canonical serialization and SHA-256 digests (Invariant $\mathbf{I1}$), static AST contract checking (PromptABI), and Prompt Bill of Materials (PBOM) transitive closure (Invariant $\mathbf{I7}$).
+  \item \textbf{Retrieval \& Serving Plane:} Dynamic pointer dereferencing, lifecycle-gated vector pre-filtering ($S_{retrieve}$ HNSW partial indexes), and an out-of-band invalidation bus enforcing $\Delta_{revoke} \le 1.0\text{ s}$ across distributed edge proxies.
+  \item \textbf{Audit \& Provenance Plane:} Tamper-evident append-only ledger ($\mathcal{T}_k$) satisfying Invariant $\mathbf{I2}$, point-in-time compliance dossiers (EU AI Act Article 12 / Annex IV), and counterfactual Policy Replay.
+\end{enumerate}
+
+\subsection{Formal Specifications}
+
+Listing~1 provides a production-ready Archon artifact manifest declaring typed schemas, model bounds, retrieval bindings, and a transitive PBOM dependency tree. Listing~2 details the declarative OPA/Rego promotion gate rule.
+
+\begin{lstlisting}[caption={Archon Governed Prompt Artifact Manifest (enterprise-underwriting-evaluator.yaml).}]
+apiVersion: archon.promptops.dev/v1alpha1
+kind: GovernedPromptArtifact
+metadata:
+  name: enterprise-underwriting-evaluator
+  version: "1.2.0"
+  digest: "sha256:7f83b1a2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abc"
+  lifecycle_state: Staged
+promptABI:
+  system_instruction: "You are an autonomous underwriting risk evaluator..."
+  input_schema:
+    type: object
+    required: ["applicant_id", "loan_amount", "credit_score", "debt_to_income"]
+  output_schema:
+    type: object
+    required: ["decision", "risk_tier", "max_approved_amount", "audit_reasoning"]
+pbom:
+  composition_type: CompositeAgent
+  dependencies:
+    - artifact_id: "urn:archon:prompt:kyc-verification-subagent"
+      version: "2.1.0"
+      state: "Production"
+    - artifact_id: "urn:archon:tool:credit-bureau-gateway"
+      version: "1.0.4"
+      state: "Production"
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Declarative OPA/Rego Policy Rule Gating Production Promotion.}]
+package archon.governance.lifecycle
+default allow_promotion = false
+
+allow_promotion {
+    input.action == "PromoteToProduction"
+    input.current_state == "Staged"
+    eval_scorecard_valid
+    safety_score_valid
+    separation_of_duties_valid
+    pbom_closure_valid
+}
+eval_scorecard_valid {
+    input.eval_scorecard.task_accuracy >= 0.92
+    input.eval_scorecard.behavioral_drift <= 0.05
+    input.eval_scorecard.sample_size >= 1000
+}
+safety_score_valid {
+    input.eval_scorecard.safety_score >= 0.99
+    input.eval_scorecard.pii_leakage_rate == 0.0
+}
+separation_of_duties_valid {
+    count(input.approvals) >= 2
+    not input.author in [a.approver_id | a := input.approvals[_]]
+}
+pbom_closure_valid {
+    every dep in input.pbom.dependencies { dep.state == "Production" }
+}
+\end{lstlisting}
+
+\section{Prototype Implementation \& Empirical Evaluation}
+
+To validate Archon empirically, we executed the canonical failure walkthrough scenario on an operational testbed:
+\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Baseline Deployment:} Version \texttt{v1.1.0} initialized in \texttt{Production} with approved PBOM dependencies.
+  \item \textbf{Staged Promotion Gate:} Version \texttt{v1.2.0} promoted after passing Listing~2 OPA/Rego gates in 0.005~ms.
+  \item \textbf{Output Drift Induction:} Model provider silently wraps JSON in markdown code fences (\texttt{```json ... ```}).
+  \item \textbf{PEP Detection \& Circuit Breaking:} Gateway PEP detects grammar fault; circuit breaker trips in 0.03~ms ($80\%$ error rate).
+  \item \textbf{Break-Glass Demotion \& Rollback:} v1.2.0 demoted to \texttt{Review}; \texttt{@production} pointer atomically restored to v1.1.0 in 1.17~$\mu$s.
+  \item \textbf{Sub-Second Invalidation Bus:} All 4 distributed edge proxies purged in \textbf{0.003~ms} ($\Delta_{revoke} \ll 1.0\text{ s}$).
+  \item \textbf{Cryptographic Ledger Commitment:} Event hashed and appended to block \#3 of the ledger; EU AI Act Article~12 dossier projected.
+\end{enumerate}
+
+\input{paper_research/experiment_outputs/table_walkthrough_trace.tex}
+\input{paper_research/experiment_outputs/table_empirical_benchmarks.tex}
+\input{paper_research/experiment_outputs/table_invariants_verification.tex}
+
+\section{Open Research Problems}
+
+We outline five key research directions for enterprise PromptOps:
+\begin{enumerate}[leftmargin=1.2em, itemsep=2pt]
+  \item \textbf{Formal Verification of Decidable Breaking Changes:} Compiling natural-language prompt constraints into typed PromptABI interfaces with provable contravariant/covariant subtyping.
+  \item \textbf{Low-Latency Governance Pre-Filtering in Vector DBs:} Partitioning state-partitioned HNSW graphs over high dimensions without recall collapse.
+  \item \textbf{Transitive PBOM Verification in Heterogeneous Multi-Agent Graphs:} Atomic co-promotion release trains and blast-radius impact analysis.
+  \item \textbf{Zero-Knowledge AI Auditing Ledgers:} Verifying that model outputs were generated by approved prompts without exposing proprietary trade secrets.
+  \item \textbf{Statistical Power Analysis for $\delta$-Certification:} Minimum sample sizes for paired non-inferiority testing under LLM noise floors.
+\end{enumerate}
+
+\section{Conclusion}
+
+This survey and reference implementation establishes prompt and multimodal artifact governance as a rigorous software engineering discipline: \textbf{PromptOps}. Through a 49-source multivocal review, a six-dimension taxonomy, and an operational testbed, we demonstrated how static interface contracts (\texttt{PromptABI}), declarative policy-as-code promotion gates, out-of-band edge cache invalidation ($\Delta_{revoke} \le 1.0\text{ s}$), and tamper-evident cryptographic ledgers resolve the critical governance gaps in enterprise AI architectures.
+
+\begin{thebibliography}{49}
+\footnotesize
+\bibitem{yao2023react} S.~Yao \emph{et al.}, ``ReAct: Synergizing Reasoning and Acting in Language Models,'' in \emph{ICLR}, 2023.
+\bibitem{shinn2023reflexion} N.~Shinn \emph{et al.}, ``Reflexion: Language Agents with Verbal Reinforcement Learning,'' in \emph{NeurIPS}, 2023.
+\bibitem{park2023generative} J.~S.~Park \emph{et al.}, ``Generative Agents: Interactive Simulacra of Human Behavior,'' in \emph{ACM UIST}, 2023.
+\bibitem{packer2023memgpt} C.~Packer \emph{et al.}, ``MemGPT: Towards LLMs as Operating Systems,'' \emph{arXiv:2310.08560}, 2023.
+\bibitem{neumann2026facct} A.~Neumann \emph{et al.}, ``Prompt Governance? On Governing Technologies Governed by Natural Language,'' in \emph{ACM FAccT}, 2026.
+\bibitem{promptware2025} H.~Li \emph{et al.}, ``Understanding Prompt Management in GitHub Repositories,'' \emph{arXiv:2509.12421}, 2025.
+\bibitem{promptwithme2025} Z.~Li \emph{et al.}, ``Prompt-with-Me: in-IDE Structured Prompt Management,'' in \emph{IEEE/ACM ASE}, 2025.
+\bibitem{promptdb2026} D.~M.~L.~Martins and G.~Vossen, ``Prompt as a Data Type,'' \emph{arXiv:2607.21756}, 2026.
+\bibitem{garousi2019mlr} V.~Garousi \emph{et al.}, ``Guidelines for including grey literature in software engineering,'' \emph{IST}, 2019.
+\bibitem{securerag2026} Y.~Xu \emph{et al.}, ``Securing Retrieval-Augmented Generation,'' \emph{arXiv:2604.08304}, 2026.
+\bibitem{mu2026securerag} Y.~Mu \emph{et al.}, ``Towards Secure Retrieval-Augmented Generation,'' \emph{arXiv:2603.21654}, 2026.
+\bibitem{owasp2025} OWASP, ``OWASP Top 10 for LLM Applications 2025,'' Tech. Report, 2024.
+\bibitem{euaiact2024} European Parliament, ``EU Artificial Intelligence Act (Regulation (EU) 2024/1689),'' \emph{OJEU}, 2024.
+\bibitem{nistairmf2023} NIST, ``AI Risk Management Framework (AI RMF 1.0),'' NIST AI 100-1, 2023.
+\bibitem{iso42001} ISO/IEC, ``Artificial Intelligence Management System,'' ISO/IEC 42001:2023, 2023.
+\bibitem{opa2024} CNCF, ``Open Policy Agent Documentation,'' 2026.
+\bibitem{oci2024} Open Container Initiative, ``OCI Image Format Specification v1.1.0,'' 2024.
+\bibitem{argo2026} Argo Project, ``Argo Rollouts Documentation,'' 2026.
+\bibitem{greshake2023indirect} K.~Greshake \emph{et al.}, ``Not what you've signed up for: Compromising Real-World LLMs,'' in \emph{ACM AISec}, 2023.
+\bibitem{metagpt2024} S.~Hong \emph{et al.}, ``MetaGPT: Meta Programming for Multi-Agent Collaboration,'' in \emph{ICLR}, 2024.
+\bibitem{autogen2023} Q.~Wu \emph{et al.}, ``AutoGen: Enabling Next-Gen LLM Applications,'' \emph{arXiv:2308.08155}, 2023.
+\bibitem{langgraph2026} LangChain, ``LangGraph Documentation,'' 2026.
+\bibitem{crewai2026} CrewAI Inc., ``CrewAI Documentation,'' 2026.
+\bibitem{cerbos2026} Cerbos, ``Cerbos Authorization Documentation,'' 2026.
+\bibitem{spicedb2026} Authzed, ``SpiceDB Documentation,'' 2026.
+\bibitem{ragent2024} S.~H.~Jayasundara \emph{et al.}, ``RAGent: Retrieval-based Access Control Policy Generation,'' \emph{arXiv:2409.07489}, 2024.
+\bibitem{privacyrag2025} P.~Zhou \emph{et al.}, ``Privacy-Aware RAG: Secure Knowledge Retrieval,'' \emph{arXiv:2503.15548}, 2025.
+\bibitem{liu2023pretrain} P.~Liu \emph{et al.}, ``Pre-train, Prompt, and Predict,'' \emph{ACM Computing Surveys}, 2023.
+\bibitem{zhou2023ape} Y.~Zhou \emph{et al.}, ``Large Language Models Are Human-Level Prompt Engineers,'' in \emph{ICLR}, 2023.
+\bibitem{kreuzberger2023mlops} D.~Kreuzberger \emph{et al.}, ``Machine Learning Operations (MLOps),'' \emph{IEEE Access}, 2023.
+\bibitem{symeonidis2022mlops} G.~Symeonidis \emph{et al.}, ``MLOps---Definitions, Tools and Challenges,'' in \emph{IEEE CCWC}, 2022.
+\bibitem{langsmith2026} LangChain, ``LangSmith Documentation,'' 2026.
+\bibitem{mlflow2026} MLflow, ``MLflow Model Registry Documentation,'' 2026.
+\bibitem{weave2026} Weights \& Biases, ``W\&B Weave Documentation,'' 2026.
+\bibitem{promptlayer2026} PromptLayer, ``PromptLayer Documentation,'' 2026.
+\bibitem{helicone2026} Helicone, ``Helicone Gateway Documentation,'' 2026.
+\bibitem{langfuse2026} Langfuse, ``Langfuse LLMOps Documentation,'' 2026.
+\bibitem{braintrust2026} Braintrust, ``Braintrust AI Proxy Documentation,'' 2026.
+\bibitem{kyverno2026} Kyverno, ``Kyverno Kubernetes Policy Engine,'' 2026.
+\bibitem{zenml2026} ZenML, ``ZenML MLOps Framework Documentation,'' 2026.
+\bibitem{confidentai2026} Confident AI, ``DeepEval LLM Evaluation Framework,'' 2026.
+\bibitem{maximai2026} Maxim AI, ``Maxim AI Platform Documentation,'' 2026.
+\bibitem{awsbedrock2026} AWS, ``Amazon Bedrock Prompt Management,'' 2026.
+\bibitem{azureai2026} Microsoft, ``Azure AI Foundry Documentation,'' 2026.
+\bibitem{vertexai2026} Google Cloud, ``Vertex AI Model Garden \& Governance,'' 2026.
+\bibitem{pinecone2026} Pinecone, ``Pinecone Vector Database Documentation,'' 2026.
+\bibitem{kitchenham2007slr} B.~Kitchenham and S.~Charters, ``Guidelines for performing systematic literature reviews,'' Keele Univ., 2007.
+\bibitem{kim2026nldp} H.~Kim \emph{et al.}, ``Natural Language Declarative Prompting (NLD-P),'' \emph{arXiv:2602.22790}, 2026.
+\bibitem{mushkani2026commons} R.~Mushkani, ``Prompts for Public-Sector LLMs Should Be Governed as Commons,'' in \emph{ICML}, 2026.
+\end{thebibliography}
+
+\end{document}

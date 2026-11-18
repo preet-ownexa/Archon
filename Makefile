@@ -6,14 +6,20 @@ RESEARCH_PIPELINE := run_research_pipeline.py
 DOCX := Governed Artifacts_ A Survey of Lifecycle and Governance Approaches for Prompt and Multimodal Artifacts in Enterprise AI Systems.docx
 TEX := governed_artifacts_survey.tex
 PDF := governed_artifacts_survey.pdf
+IEEE_TEX := governed_artifacts_ieee_twoside.tex
+IEEE_PDF := governed_artifacts_ieee_twoside.pdf
 
-.PHONY: all pipeline experiment latex pdf test clean help
+.PHONY: all pipeline experiment latex pdf ieee test clean help
 
-all: pipeline
+all: pipeline ieee
 
 ## Execute full automated research pipeline: experiment -> update paper -> compile PDF
 pipeline:
 	$(PYTHON) $(RESEARCH_PIPELINE) --all
+
+## Compile IEEE double-sided two-column publication manuscript
+ieee:
+	tectonic -k --keep-logs --synctex $(IEEE_TEX)
 
 ## Run only the Archon experimentation testbed and export empirical tables
 experiment:
@@ -38,8 +44,9 @@ clean:
 help:
 	@echo "Available targets:"
 	@echo "  make pipeline   - Execute full research pipeline: experiment -> write paper -> compile PDF"
+	@echo "  make ieee       - Compile IEEE double-sided two-column manuscript ($(IEEE_PDF))"
 	@echo "  make experiment - Run Archon testbed on Underwriting Evaluator test case"
 	@echo "  make test       - Run unit tests and formal safety invariant verification"
 	@echo "  make latex      - Convert the Word (.docx) paper into LaTeX ($(TEX))"
-	@echo "  make pdf        - Compile LaTeX into PDF ($(PDF))"
+	@echo "  make pdf        - Compile single-column LaTeX into PDF ($(PDF))"
 	@echo "  make clean      - Remove auxiliary build files"
