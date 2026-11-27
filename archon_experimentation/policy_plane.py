@@ -100,11 +100,11 @@ class PolicyDecisionPoint:
             )
 
         # Gate 3: Separation of Duties & 4-Eyes Approval Quorum
-        approvers = [a.approver_id for a in request.approvals]
+        approvers = {a.approver_id for a in request.approvals}
         author_self_approval = request.author in approvers
         roles_valid = all(a.role in self.AUTHORIZED_ROLES for a in request.approvals)
         sod_valid = (
-            len(request.approvals) >= 2
+            len(approvers) >= 2
             and not author_self_approval
             and roles_valid
         )
