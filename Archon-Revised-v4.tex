@@ -17,7 +17,7 @@
 \usepackage{microtype}
 \usepackage{stfloats}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 
 \newcommand{\ph}[1]{\textcolor{red}{\textbf{[#1]}}}
 \newcommand{\Sserve}{S_{\mathrm{serve}}}
@@ -224,44 +224,48 @@ Archon organizes governance responsibilities across four decoupled conceptual pl
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
-  plane/.style={draw=black!60, rounded corners=3pt, fill=black!3, inner sep=4.5pt},
-  box/.style={draw=black!80, rounded corners=2pt, fill=white, align=center, minimum height=7mm, inner xsep=4.5pt, inner ysep=2.5pt},
+  plane/.style={draw=black!55, rounded corners=3pt, fill=black!4, inner sep=5pt},
+  box/.style={draw=black!85, rounded corners=2pt, fill=white, align=center, minimum height=7.5mm, inner xsep=5pt, inner ysep=3pt},
   arr/.style={-{Stealth[length=2mm]}, semithick},
   rev/.style={-{Stealth[length=2mm]}, semithick, dashed, red!70!black}
 ]
   % Plane 2: Artifact & Dependency (top-left)
   \node[box] (abi) {PromptABI\\Contract Check};
   \node[box, right=5mm of abi] (pbom) {PBOM Closure\\\& SHA-256 (I1, I7)};
-  \node[plane, fit=(abi)(pbom), label={[font=\scriptsize\bfseries]above:2. Artifact \& Dependency Plane}] (p2) {};
 
   % Plane 1: Control & Policy (top-right)
-  \node[box, right=14mm of pbom] (pdp) {Decoupled PDP\\(OPA/Rego Gate)};
+  \node[box, right=16mm of pbom] (pdp) {Decoupled PDP\\(OPA/Rego Gate)};
   \node[box, right=5mm of pdp] (gts) {GTS ($L$) \&\\@production Pointer (I5)};
-  \node[plane, fit=(pdp)(gts), label={[font=\scriptsize\bfseries]above:1. Control \& Policy Plane}] (p1) {};
 
   % Plane 3: Retrieval & Serving (bottom-left)
-  \node[box, below=14mm of abi] (rag) {Lifecycle-Gated\\RAG ($\Sret$, I3)};
+  \node[box, below=16mm of abi] (rag) {Lifecycle-Gated\\RAG ($\Sret$, I3)};
   \node[box, right=5mm of rag] (pep) {Gateway PEP \&\\Circuit Breaker (I4)};
   \node[box, below=5mm of rag] (edge) {Edge Proxies\\(4 Regions)};
   \node[box, below=5mm of pep] (bus) {Out-of-Band Bus\\($\drev \le 1.0$~s, I9)};
-  \node[plane, fit=(rag)(pep)(edge)(bus), label={[font=\scriptsize\bfseries]below:3. Retrieval \& Serving Plane}] (p3) {};
 
   % Plane 4: Audit & Provenance (bottom-right)
-  \node[box, below=14mm of pdp] (ledger) {Hash-Chained\\Ledger $T_k$ (I2, I8)};
+  \node[box, below=16mm of pdp] (ledger) {Hash-Chained\\Ledger $T_k$ (I2, I8)};
   \node[box, right=5mm of ledger] (dossier) {EU AI Act Art.~12\\Compliance Dossier};
-  \node[plane, fit=(ledger)(dossier), label={[font=\scriptsize\bfseries]below:4. Audit \& Provenance Plane}] (p4) {};
+
+  % Background plane containers (drawn behind component boxes)
+  \begin{scope}[on background layer]
+    \node[plane, fit=(abi)(pbom), label={[font=\scriptsize\bfseries]above:2. Artifact \& Dependency Plane}] (p2) {};
+    \node[plane, fit=(pdp)(gts), label={[font=\scriptsize\bfseries]above:1. Control \& Policy Plane}] (p1) {};
+    \node[plane, fit=(rag)(pep)(edge)(bus), label={[font=\scriptsize\bfseries]below:3. Retrieval \& Serving Plane}] (p3) {};
+    \node[plane, fit=(ledger)(dossier), label={[font=\scriptsize\bfseries]below:4. Audit \& Provenance Plane}] (p4) {};
+  \end{scope}
 
   % Flows
   \draw[arr] (abi) -- (pbom);
   \draw[arr] (pbom) -- node[above, font=\tiny]{promote} (pdp);
   \draw[arr] (pdp) -- (gts);
-  \draw[arr] (gts.south) |- ([yshift=2mm]ledger.north) -- (ledger.north) node[pos=0.35, right, font=\tiny]{append};
+  \draw[arr] (gts.south) |- ([yshift=3.5mm]ledger.north) -- node[right, pos=0.5, font=\tiny]{append} (ledger.north);
   \draw[arr] (ledger) -- (dossier);
-  \draw[arr] (pdp.south) -- ++(0,-4.5mm) -| (pep.north) node[pos=0.25, above, font=\tiny]{resolve @prod};
+  \draw[arr] (pdp.south) -- ++(0,-4mm) -| (pep.north) node[pos=0.25, above, font=\tiny]{resolve @prod};
   \draw[arr] (rag) -- (pep);
   \draw[rev] (pep) -- node[right, font=\tiny, text=red!70!black]{trip} (bus);
   \draw[rev] (bus) -- node[above, font=\tiny, text=red!70!black]{purge} (edge);
-  \draw[rev] (bus.east) -| ([xshift=-2mm]p4.west) |- ([yshift=-2.5mm]gts.south west) -- (gts.south west) node[pos=0.2, below, font=\tiny, text=red!70!black]{break-glass};
+  \draw[rev] (bus.east) -- ++(5mm,0) |- ([yshift=-8mm]gts.south east) -- (gts.south east) node[pos=0.15, right, font=\tiny, text=red!70!black]{break-glass};
 \end{tikzpicture}
 \caption{Archon four-plane reference architecture. Solid arrows show the promotion, pointer resolution, and audit-logging paths; dashed red arrows show the serving-time circuit breaker and out-of-band emergency revocation path ($\drev \le 1.0$~s).}
 \label{fig:archon_arch}
