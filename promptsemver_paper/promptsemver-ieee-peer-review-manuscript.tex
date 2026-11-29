@@ -17,6 +17,7 @@
 
 \newtheorem{definition}{Definition}
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
 \newtheorem{rulebox}{Rule}
 
 % Float placement: let figures and tables fill more of a page so they stay near their text
@@ -37,8 +38,7 @@
 \title{\textbf{\Large PromptSemVer: Decidable Interface Contracts and Statistically Certified Behavioural Semantic Versioning for Prompts in Enterprise AI Systems}}
 
 \author{
-    \textbf{Anonymous Authors} \\
-    \textit{Paper under Double-Blind Peer Review}
+    \textbf{Preetkumar Chokshi \quad Shivam Patel}
 }
 \date{}
 
@@ -46,11 +46,10 @@
 \maketitle
 
 \begin{abstract}
-In modern enterprise software architectures, Large Language Model (LLM) prompts serve as core functional components---coordinating workflows, generating structured schemas, invoking external tools, and enforcing critical safety guardrails. Yet, while traditional software libraries rely on Semantic Versioning (SemVer) to guarantee backward compatibility, prompt versioning remains fundamentally undisciplined. Modifying a natural language prompt introduces no compiler warnings or syntax errors, yet subtle phrasing alterations frequently cause catastrophic downstream parsing failures or silent behavioral regressions.
-To resolve this challenge, we introduce \textbf{PromptSemVer}, a formal semantic versioning framework for natural-language prompts in enterprise software systems. PromptSemVer resolves the long-standing ambiguity of ``breaking changes'' in AI systems by establishing a dual-contract architecture:
-(1) \textbf{Part A (PromptABI):} A decidable, static interface contract governing input parameters (contravariant), output schemas and labels (covariant), tool manifests, and execution constraints. PromptABI compatibility is verified at commit time in $\mathcal{O}(1)$ time with zero model inference calls.
-(2) \textbf{Part B (Statistical Behavioural Contract):} An empirical, model-relative quality contract evaluated under a pinned measurement context $\mathcal{M} = \langle \text{model}, \text{params}, \mathcal{D}_{\text{eval}}, \pi_{\text{seed}} \rangle$. We formulate a paired non-inferiority hypothesis testing framework backed by an automated sample-size power gate that accounts for intrinsic LLM replicate discordance noise floors ($p_{\text{floor}}$).
-Through formal definitions, an executable reference implementation evaluated on a production foundation model (\psvModel{}, \psvCalls{} model calls over a \psvN{}-ticket triage suite), and a Monte Carlo study of the certification rules, we demonstrate how PromptSemVer distinguishes harmless refactorings (\texttt{PATCH}), capability expansions (\texttt{MINOR}), breaking structural or behavioral regressions (\texttt{MAJOR}), and statistically ungrounded evaluations (\texttt{NOT CERTIFIED}). The measured replicate noise floor (\psvPfloorPct{}) is far lower than commonly assumed, so suite sizes must be derived from measured discordance rather than fixed in advance; under realistic noise, shipping on point estimates at $n=100$ releases \psvSimNaiveShip{} of genuine 6-point regressions, while PromptSemVer releases \psvSimPsvShip{}. PromptSemVer converts prompt promotion into an automated, mathematically verifiable CI/CD quality gate, establishing a rigorous engineering foundation for software systems powered by foundation models.
+Natural-language prompts serve as core functional components in enterprise Large Language Model (LLM) systems---dictating structured schemas, invoking tools, and enforcing guardrails---yet prompt versioning remains ad hoc. Subtle phrasing edits introduce no compiler errors but frequently cause downstream parsing failures or silent behavioral regressions. We introduce \textbf{PromptSemVer}, a dual-contract semantic versioning framework for prompts:
+(1) \textbf{Part A (PromptABI):} A decidable static interface contract governing input parameters (contravariant), output label sets and structural schemas (covariant), tool manifests, and execution constraints, verified at commit time in linear time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with zero model calls.
+(2) \textbf{Part B (Statistical Behavioural Contract):} An empirical, model-relative quality contract evaluated under a pinned measurement context $\mathcal{M} = \langle \text{model}, \text{params}, \mathcal{D}_{\text{eval}}, \pi_{\text{seed}} \rangle$ using paired non-inferiority hypothesis testing, a replicate discordance noise floor ($p_{\text{floor}}$), and a sample-size power gate (sizing suites for 80\% interval-level power, with 10\%--40\% headroom recommended when $p_{\text{eff}}$ is estimated from the same sample).
+We evaluate a reference implementation on a production model (\psvModel{}, \psvCalls{} batch calls over a \psvN{}-ticket triage suite, \$0.57 total) and conduct a Monte Carlo study of the certification rules across 585 parameter cells. The measured replicate noise floor (\psvPfloorPct{}) is far lower than commonly assumed, so required suite sizes must be derived from measured discordance rather than fixed in advance. Under simulated realistic noise ($p_{\text{disc}} = 0.10$, $\delta = -2\tau_m$, $\tau_m = 0.03$), shipping on point estimates at $n=100$ releases \psvSimNaiveShip{} of genuine 6-point regressions, whereas PromptSemVer releases \psvSimPsvShip{}.
 \end{abstract}
 
 \noindent\textbf{\textit{Keywords}}---Prompt Engineering, Semantic Versioning, Software Contracts, Behavioural Subtyping, MLOps, Non-Inferiority Testing, LLM Regression Testing, FMware.
@@ -77,17 +76,17 @@ The first concern is \textbf{decidable, deterministic, and verifiable statically
 
 PromptSemVer decomposes prompt compatibility into a dual-contract architecture:
 \begin{itemize}
-    \item \textbf{Part A (PromptABI):} A decidable interface contract governing input parameters (contravariant), output schemas and labels (covariant), tool manifests, and execution constraints. Evaluated via static schema diffing in $\mathcal{O}(1)$ time with zero model calls.
+    \item \textbf{Part A (PromptABI):} A decidable interface contract governing input parameters (contravariant), output schemas and labels (covariant), tool manifests, and execution constraints. Evaluated via static schema diffing in linear time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with zero model calls.
     \item \textbf{Part B (Statistical Behavioural Contract):} An empirical quality contract evaluated under a pinned measurement context $\mathcal{M} = \langle \text{model}, \text{params}, \mathcal{D}_{\text{eval}}, \pi_{\text{seed}} \rangle$, employing paired non-inferiority margins ($\tau_p, \tau_m$), replicate discordance noise floors ($p_{\text{floor}}$), and an automated sample-size power gate.
 \end{itemize}
 
 \subsection{Contributions}
 \begin{enumerate}
-    \item \textbf{The PromptSemVer Dual-Contract Formalism:} We formulate the first formal semantic versioning specification for prompts, dividing compatibility into a compile-free, decidable structural interface (PromptABI) and a model-relative statistical behavioral contract.
-    \item \textbf{Formal Theorems on Soundness and Complexity:} We prove that PromptABI verification is decidable in linear time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with zero model calls (Theorem 1), that interface rejection is sound with probability 1 (Theorem 2), and that behavioral certification is model-relative and intransitive across model updates (Theorem 3).
-    \item \textbf{Statistical Certification with Power Gating:} We formulate a paired non-inferiority hypothesis testing framework with a two-sided sample-size power gate and a small-sample interval fallback that account for intrinsic LLM replicate noise floors, and we validate both by simulation, systematically eliminating the false confidence of underpowered evaluations.
+    \item \textbf{The PromptSemVer Dual-Contract Formalism:} We formulate a formal semantic versioning specification for prompts, dividing compatibility into a compile-free, decidable structural interface (PromptABI) and a model-relative statistical behavioral contract.
+    \item \textbf{Formal Guarantees on Complexity, Soundness, and Model-Relativity:} We prove that PromptABI verification is decidable in linear time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with zero model calls (Theorem 1), that interface rejection for parameter breaks and constrained-decoding label removals is sound with probability 1 (Theorem 2), and that behavioral certification is model-relative (Proposition 1).
+    \item \textbf{Statistical Certification with Power Gating:} We formulate a paired non-inferiority hypothesis testing framework with a two-sided sample-size power gate (targeting 80\% interval-level power, with 10\%--40\% headroom for same-sample discordance estimation) and a small-sample interval fallback that account for intrinsic LLM replicate noise floors, and we validate both by simulation.
     \item \textbf{Automated CI/CD Quality Gating Architecture:} We design an end-to-end, policy-as-code architecture that integrates with Git-based PR workflows and artifact registries, converting prompt promotion into an automated, mathematically certified pipeline.
-    \item \textbf{Empirical Evaluation \& Open-Source Artifacts:} We provide a reproducible reference implementation, a real-model evaluation of four representative prompt edits with every prediction released, a Monte Carlo study of sample complexity and error rates (RQ3), and a proposed study design for human agreement and cross-model sensitivity (RQ1, RQ2, RQ4).
+    \item \textbf{Empirical Evaluation \& Open-Source Artifacts:} We release a reproducible reference implementation (\url{https://github.com/preet-ownexa/Archon}), a real-model evaluation of four representative prompt edits with every prediction cached and released, and a Monte Carlo study of sample complexity and error rates (RQ3).
 \end{enumerate}
 
 \section{Related Work: SemVer, Contracts, and API Breakages}
@@ -114,13 +113,13 @@ Findler and Felleisen established the variance rules of behavioral contracts \ci
 \midrule
 \textbf{Interface Representation} & Statically typed method signatures, interfaces, ASTs \cite{raemaekers2017semantic} & Dynamic objects, optional type defs (TypeScript / .d.ts) \cite{kong2024towards} & Free-form natural language strings with template interpolations & Formal PromptABI 4-tuple $\langle \mathcal{I}, \mathcal{O}, \mathcal{T}, \mathcal{C} \rangle$ \\
 \addlinespace
-\textbf{Syntactic Break Detection} & Automated at compile time via compiler \& bytecode diffing \cite{brito2018why} & Linters, AST diffing, runtime type guards \cite{mezzetti2018type} & None; changes pass silently without warning & Static $\mathcal{O}(1)$ PromptABI variance check (0 model calls) \\
+\textbf{Syntactic Break Detection} & Automated at compile time via compiler \& bytecode diffing \cite{brito2018why} & Linters, AST diffing, runtime type guards \cite{mezzetti2018type} & None; changes pass silently without warning & Static linear-time PromptABI variance check (0 model calls) \\
 \addlinespace
 \textbf{Behavioral Break Detection} & Unit and integration test suites (blind to BBIs) \cite{mostafa2017behavioral} & Dynamic regression tests, assertion monitoring & Informal inspection, ad-hoc ``vibe checks'' & Paired non-inferiority testing over pinned context $\mathcal{M}$ \\
 \addlinespace
 \textbf{Runtime Interpreter} & Deterministic hardware / JVM & Deterministic V8 / Python VM & Stochastic foundation model & Calibrated against baseline replicate noise floor $p_{\text{floor}}$ \\
 \addlinespace
-\textbf{Sample-Size Discipline} & Fixture completeness; line/branch coverage & Fixed arbitrary sample sets; no power sizing & Small ad-hoc test sets ($n \le 100$) & Automated power gate ($n \ge n_{\text{needed}}$, $1-\beta \ge 0.80$) \\
+\textbf{Sample-Size Discipline} & Fixture completeness; line/branch coverage & Fixed arbitrary sample sets; no power sizing & Small ad-hoc test sets ($n \le 100$) & Automated power gate ($n \ge n_{\text{needed}}$, 80\% CI power) \\
 \addlinespace
 \textbf{Cost Negotiation Dynamics} & Upstream author balances breakage against client churn \cite{bogart2016break} & Deprecation warnings, npm audit, peer pressure & Author externalizes breaking cost entirely onto caller & Cryptographically bound policy-as-code promotion gate \\
 \bottomrule
@@ -165,7 +164,7 @@ An interface contract $\mathcal{A}$ is defined as:
 \end{equation}
 \begin{itemize}
     \item \textbf{Input Parameter Set ($\mathcal{I}$):} $\mathcal{I} = \{ x_i \mapsto (\tau_i, \rho_i) \mid i \in \{1, \dots, m\} \}$, where $x_i$ is the variable name, $\tau_i \in \mathbb{T}$ is the type, and $\rho_i \in \{\text{Required}, \text{Optional}\}$.
-    \item \textbf{Output Specification ($\mathcal{O}$):} Either a finite categorical label set $\mathcal{L} = \{l_1, \dots, l_k\}$ or a structural JSON Schema $\mathcal{S}$.
+    \item \textbf{Output Specification ($\mathcal{O}$):} Either a finite categorical label set $\mathcal{L} = \{l_1, \dots, l_k\}$ or a flat structural JSON Schema $\mathcal{S} = \langle R, \Phi \rangle$ specifying a required-property set $R$ and primitive field types $\Phi: \text{dom}(\Phi) \to \mathbb{T}$ (excluding arbitrary recursive or refinement schemas).
     \item \textbf{Callable Tool Manifest ($\mathcal{T}_{\text{tools}}$):} $\mathcal{T}_{\text{tools}} = \{ f_j \mapsto \langle \text{name}_j, \Sigma_j^{\text{in}}, \Sigma_j^{\text{out}} \rangle \mid j \in \{1, \dots, p\} \}$.
     \item \textbf{Execution Constraints ($\mathcal{C}_{\text{model}}$):} Minimum context window $W_{\min}$, supported modalities $M$, and decoding parameter bounds.
 \end{itemize}
@@ -176,7 +175,10 @@ A candidate interface $\mathcal{A}_{\text{new}}$ is a backward-compatible subtyp
 \begin{rulebox}[Input Contravariance---Precondition Weakening]
 Existing callers must be able to invoke the new prompt without supplying unexpected parameters:
 \begin{equation}
-\forall (x, \tau, \rho) \in \mathcal{I}_{\text{old}}, \; (x, \tau', \rho') \in \mathcal{I}_{\text{new}} \land \tau = \tau'
+\begin{aligned}
+\forall (x, \tau, \rho) \in \mathcal{I}_{\text{old}}, \; &\exists (x, \tau', \rho') \in \mathcal{I}_{\text{new}} \text{ s.t. } \tau' = \tau \\
+&\land (\rho = \text{Optional} \implies \rho' = \text{Optional})
+\end{aligned}
 \end{equation}
 \begin{equation}
 \forall (x', \tau', \rho') \in \mathcal{I}_{\text{new}} \setminus \mathcal{I}_{\text{old}}, \; \rho' = \text{Optional}
@@ -184,11 +186,11 @@ Existing callers must be able to invoke the new prompt without supplying unexpec
 \end{rulebox}
 
 \begin{rulebox}[Output Covariance---Postcondition Strengthening]
-Caller postconditions must not shrink. For categorical label outputs:
+Caller postconditions must not shrink under an open-consumer assumption (downstream consumers handle or ignore newly added labels). For categorical label outputs:
 \begin{equation}
 \mathcal{O}_{\text{new}} \sqsubseteq_{\text{output}} \mathcal{O}_{\text{old}} \iff \mathcal{L}_{\text{old}} \subseteq \mathcal{L}_{\text{new}}
 \end{equation}
-For JSON schema outputs, $\mathcal{S}_{\text{new}} \sqsubseteq_{\text{schema}} \mathcal{S}_{\text{old}}$ requires preserving all required properties and field types.
+For the structural JSON Schema fragment $\mathcal{S} = \langle R, \Phi \rangle$, $\mathcal{S}_{\text{new}} \sqsubseteq_{\text{schema}} \mathcal{S}_{\text{old}}$ requires $R_{\text{old}} \subseteq R_{\text{new}}$ and $\forall k \in \text{dom}(\Phi_{\text{old}}), \; \Phi_{\text{new}}(k) = \Phi_{\text{old}}(k)$.
 \end{rulebox}
 
 \begin{rulebox}[Tool Manifest Subset Preservation]
@@ -213,17 +215,17 @@ A candidate prompt must not impose tighter resource constraints than its predece
 \end{rulebox}
 
 \begin{theorem}[Decidability and Complexity of PromptABI]
-The verification of interface compatibility $\text{Compatible}_{\text{ABI}}(\mathcal{A}_{\text{old}}, \mathcal{A}_{\text{new}})$ is strictly decidable and executes in time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with zero foundation model inference calls.
+For categorical label outputs and the flat structural JSON Schema fragment $\mathcal{S} = \langle R, \Phi \rangle$, the verification of interface compatibility $\text{Compatible}_{\text{ABI}}(\mathcal{A}_{\text{old}}, \mathcal{A}_{\text{new}})$ is strictly decidable and executes in time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with zero foundation model inference calls.
 \end{theorem}
 \begin{proof}
-Algorithm 1 operates exclusively over finite dictionary keys and discrete identifier sets via finite set difference and membership lookups. Each lookup and comparison evaluates in amortized $\mathcal{O}(1)$ time. Because no model token generation, gradient evaluation, or unbounded iteration is involved, verification terminates deterministically in linear time relative to interface size.
+The static checker (\texttt{abi\_compatible}) operates exclusively over finite dictionary keys and discrete identifier sets via finite set difference and membership lookups. Each lookup and comparison evaluates in amortized $\mathcal{O}(1)$ time. Because no model token generation, gradient evaluation, or unbounded iteration is involved, verification terminates deterministically in linear time relative to interface size.
 \end{proof}
 
-\begin{theorem}[Soundness of PromptABI Rejection]
-If $\text{Compatible}_{\text{ABI}}(\mathcal{A}_{\text{old}}, \mathcal{A}_{\text{new}}) = \text{False}$, then there exists at least one valid caller or consumer program that executes correctly under $\mathcal{A}_{\text{old}}$ but deterministically fails under $\mathcal{A}_{\text{new}}$ with probability 1.
+\begin{theorem}[Soundness of Structural PromptABI Rejection]
+Suppose $\text{Compatible}_{\text{ABI}}(\mathcal{A}_{\text{old}}, \mathcal{A}_{\text{new}}) = \text{False}$ due to a Rule~1 parameter break (removed/type-changed input or newly added required input), a Rule~2 output label removal under grammar-constrained decoding, or a Rule~3 removed/changed tool signature. Then there exists at least one valid caller or consumer program that executes correctly under $\mathcal{A}_{\text{old}}$ but deterministically fails under $\mathcal{A}_{\text{new}}$ with probability~1. By contrast, Rule~4 constraint tightening (e.g., raising $W_{\min}$) is flagged as a compatibility-risk diagnostic, since callers with short inputs may still succeed.
 \end{theorem}
 \begin{proof}
-By contrapositive. Suppose $\text{Compatible}_{\text{ABI}} = \text{False}$. Then at least one diagnostic reason in Algorithm 1 was appended: (1) Parameter removed/type changed: caller fails at template interpolation; (2) Required parameter added: caller fails due to missing argument; (3) Output label removed: under grammar-constrained decoding (e.g., XGrammar \cite{dong2024xgrammar}), the token sequence is masked out, crashing downstream parsers. In all cases, failure occurs deterministically with probability 1.
+By case analysis on the structural diagnostics: (1) Parameter removed or type changed: a caller supplying the old signature fails at template interpolation or type validation; (2) Required parameter added: a caller omitting the new parameter fails due to a missing required argument; (3) Output label removed under grammar-constrained decoding (e.g., XGrammar \cite{dong2024xgrammar}): the removed label's token sequence is masked out at decode time, so any consumer or test fixture expecting that label fails deterministically; (4) Tool removed or signature changed: a host harness dispatching that tool signature fails at lookup or argument binding. In all four cases, failure occurs deterministically with probability~1.
 \end{proof}
 
 \subsection{Part B: The Pinned Measurement Context}
@@ -231,13 +233,12 @@ When $\text{Compatible}_{\text{ABI}} = \text{True}$, semantic preservation is un
 \begin{equation}
 \mathcal{M} = \langle \text{model}, \text{params}, \mathcal{D}_{\text{eval}}, \pi_{\text{seed}} \rangle
 \end{equation}
+where $\pi_{\text{seed}}$ is recorded where exposed by the model provider.
 
-\begin{theorem}[Model-Relativity and Intransitivity of Certification]
-Let $P_{\text{old}}$ and $P_{\text{new}}$ be two prompts such that $\mathcal{V}(P_{\text{old}}, P_{\text{new}}, \mathcal{M}_1) = \textbf{PATCH}$ under $\mathcal{M}_1 = \langle \mathbf{M}_1, \mathbf{\theta}, \mathcal{D}_{\text{eval}}, \pi_{\text{seed}} \rangle$. If the model is switched to $\mathbf{M}_2 \neq \mathbf{M}_1$, yielding context $\mathcal{M}_2$, then $\mathcal{V}(P_{\text{old}}, P_{\text{new}}, \mathcal{M}_2)$ may evaluate to $\textbf{MAJOR}$. Behavioral equivalence is intransitive across model backend mutations.
-\end{theorem}
-\begin{proof}
-Follows from Sclar et al. \cite{sclar2024quantifying} and Ma et al. \cite{ma2024why}: distinct foundation model checkpoints possess different token embedding manifolds and attention geometry. A text alteration $\Delta$ that lies within the indifference kernel of $\mathbf{M}_1$ may project onto an active classification boundary under $\mathbf{M}_2$, inducing severe error cascades \cite{wang2025promptbridge,xie2026from}.
-\end{proof}
+\begin{proposition}[Model-Relativity of Certification]
+Let $P_{\text{old}}$ and $P_{\text{new}}$ be two prompts such that $\mathcal{V}(P_{\text{old}}, P_{\text{new}}, \mathcal{M}_1) = \textbf{PATCH}$ under $\mathcal{M}_1 = \langle \mathbf{M}_1, \mathbf{\theta}, \mathcal{D}_{\text{eval}}, \pi_{\text{seed}} \rangle$. If the model is switched to $\mathbf{M}_2 \neq \mathbf{M}_1$, yielding context $\mathcal{M}_2$, then $\mathcal{V}(P_{\text{old}}, P_{\text{new}}, \mathcal{M}_2)$ may evaluate to $\textbf{MAJOR}$. Behavioral certification is therefore indexed to $\mathcal{M}$ and does not transfer automatically across model backend updates.
+\end{proposition}
+\noindent\textit{Rationale.} As shown empirically by Sclar et al. \cite{sclar2024quantifying} and Ma et al. \cite{ma2024why}, distinct foundation model checkpoints possess different token embedding manifolds and attention geometry. A text alteration $\Delta$ that lies within the indifference region of $\mathbf{M}_1$ may project onto an active classification boundary under $\mathbf{M}_2$, inducing severe error cascades \cite{wang2025promptbridge,xie2026from}.
 
 Given prompts $P_{\text{old}}$ and $P_{\text{new}}$ evaluated over $n = |\mathcal{D}_{\text{eval}}|$ test cases, scoring yields a $2 \times 2$ paired contingency table: concordant successes ($a$), candidate gains ($b$), candidate regressions ($c$), and concordant failures ($d$). The sample accuracy difference is $\hat{d} = (b - c)/n$, and sample discordance is $p_{\text{disc}} = (b + c)/n$. Standard error under McNemar's framework is:
 \begin{equation}
@@ -287,7 +288,7 @@ PromptSemVer evaluates the two-sided $100(1-\alpha)\%$ confidence interval $[\te
     &\quad \land\; \mathcal{V} \notin \{\textbf{MAJOR}, \textbf{PATCH}, \textbf{MINOR}\}
     \end{aligned}
     \end{equation}
-    This covers three situations: a regression cannot be ruled out ($\text{CI}_{\text{lo}} < -\tau_m \le \text{CI}_{\text{hi}}$); the suite is underpowered; or the candidate is non-inferior but neither equivalent nor demonstrably better. Defining the verdict as the residual makes the decision function total.
+    This covers three situations: a regression cannot be ruled out ($\text{CI}_{\text{lo}} < -\tau_m \le \text{CI}_{\text{hi}}$); the suite is underpowered; or the candidate is non-inferior but neither equivalent nor demonstrably better. Defining the verdict as the residual makes the decision function total. In our empirical evaluation (Section~\ref{sec:evaluation}), the task has no separate safety metric, so $\Delta\text{Safety} = 0$ and verdicts are accuracy-only.
 \end{enumerate}
 
 \section{Statistical Certification \& The Power Gate}
@@ -295,6 +296,7 @@ PromptSemVer evaluates the two-sided $100(1-\alpha)\%$ confidence interval $[\te
 \label{sec:power_gate}
 Under the null hypothesis of operational equivalence for a harmless refactoring ($\delta_{\text{true}} = 0 \implies p_{01} = p_{10} = p_{\text{disc}} / 2$), Connor's matched-pair sample-size formulation \cite{connor1987sample} gives $\text{SE}(\hat{d}) \approx \sqrt{p_{\text{disc}}/n}$. A \texttt{PATCH} certificate needs the interval inside \emph{both} margins, so its power at $\delta_{\text{true}} = 0$ is $P(|Z| \le \tau_p/\text{SE} - z_{1-\alpha/2})$. Reaching power $1-\beta$ therefore requires $z_{1-\beta/2}$, not the one-sided $z_{1-\beta}$, which yields the \textbf{PromptSemVer Power Gate}:
 \begin{equation}
+\label{eq:power_gate}
 n_{\text{needed}} = \left\lceil \frac{(z_{1-\alpha/2} + z_{1-\beta/2})^2 \cdot p_{\text{eff}}}{\tau_p^2} \right\rceil
 \end{equation}
 where effective discordance is bounded by the replicate noise floor:
@@ -309,12 +311,12 @@ For standard two-sided 95\% confidence ($\alpha = 0.05 \implies z_{0.975} \appro
 \begin{equation}
 n_{\text{needed}} \approx \left\lceil \frac{10.507 \cdot p_{\text{eff}}}{\tau_p^2} \right\rceil
 \end{equation}
-The one-sided constant ($\approx 7.849$) is a common shortcut. In simulation it delivers only \psvSimPowerDraft{} power at its own $n_{\text{needed}}$, against \psvSimPowerFinal{} for the two-sided constant (Table~\ref{tab:rq3_gate_calibration}). Because the gate estimates $p_{\text{eff}}$ from the same sample it is checking, roughly half of all runs sized exactly at $n_{\text{needed}}$ see a slightly higher discordance and hold themselves back (power \psvSimPowerGatedAtNeed{}). Suites should therefore be planned with \psvSimHeadroomMin{}--\psvSimHeadroomMax{} headroom above $n_{\text{needed}}$ (Section~\ref{sec:rq3}).
+The one-sided constant ($\approx 7.849$) is a common shortcut. In simulation it delivers only \psvSimPowerDraft{} interval-level power at its own $n_{\text{needed}}$, against \psvSimPowerFinal{} for the two-sided constant (Table~\ref{tab:rq3_gate_calibration}). However, because the full gated certifier re-estimates $p_{\text{eff}}$ from the same sample it checks, roughly half of all runs sized at $n_{\text{needed}}$ observe a slightly higher sample discordance and hold themselves back (realized gated power \psvSimPowerGatedAtNeed{}). Achieving 80\% \emph{gated} power therefore requires planning suites with \psvSimHeadroomMin{}--\psvSimHeadroomMax{} headroom above $n_{\text{needed}}$ (Table~\ref{tab:rq3_gate_calibration}, rightmost column; Section~\ref{sec:rq3}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/fig4-churn-concealment-dynamics.png}
-\caption{\textsc{Item-Level Behavioral Churn Concealment (illustrative values).} Aggregate accuracy differences ($\Delta = -0.1\%$) can conceal much larger item-level volatility ($p_{\text{disc}} = 14.9\%$), motivating PromptSemVer's paired contingency decomposition. In our measured evaluation, edit E4's net change of \psvEfourDiff{} combines \psvEfourRegressions{} regressions with \psvEfourGains{} gains.}
+\caption{\textsc{Illustrative Schematic of Item-Level Behavioral Churn Concealment.} Conceptual illustration (non-measured values) showing how an aggregate accuracy difference ($\Delta = -0.1\%$) can conceal substantial item-level volatility ($p_{\text{disc}} = 14.9\%$). In our measured evaluation (Section~\ref{sec:evaluation}), edit E4's net change of \psvEfourDiff{} combines \psvEfourRegressions{} regressions with \psvEfourGains{} gains.}
 \label{fig:churn_concealment}
 \end{figure*}
 
@@ -325,7 +327,7 @@ Table~\ref{tab:power_gate_requirements} shows that required suite sizes span two
 \subsection{Computational Efficiency, SPRT, and Cache Optimizations}
 PromptSemVer optimizes sample efficiency and compute costs through four mechanisms:
 \begin{enumerate}
-    \item \textbf{Short-Circuiting via PromptABI:} Structural breaks are terminated in $\mathcal{O}(1)$ time with \textbf{zero model calls}.
+    \item \textbf{Short-Circuiting via PromptABI:} Structural breaks are terminated in linear time $\mathcal{O}(|\mathcal{I}| + |\mathcal{O}| + |\mathcal{T}_{\text{tools}}|)$ with \textbf{zero model calls}.
     \item \textbf{Sequential Testing (SPRT):} For severe regressions, Wald's Sequential Probability Ratio Testing \cite{wald1945sequential} can halt evaluation early once $\text{CI}_{\text{hi}} < -\tau_m$. For edit E4 ($\hat{d} = \psvEfourDiff$), the $n = 100$ canary interval \psvEfourSmallCI{} already sat close to that boundary. Repeated looks require alpha-spending corrections, which we leave to future work.
     \item \textbf{Twin-Run Caching:} Predictions are immutable for a fixed measurement context $\mathcal{M}$. Our implementation caches every prediction keyed by suite fingerprint, model, decoding parameters, prompt digest and replicate, so re-certifying a baseline or re-running an analysis makes no model calls.
     \item \textbf{RadixAttention KV-Prefix Caching:} Using vLLM or SGLang \cite{zheng2024sglang}, shared system prompts and test fixtures achieve up to 80\% cache hit rates, drastically reducing latency and token costs.
@@ -345,24 +347,21 @@ PromptSemVer integrates into enterprise Continuous Delivery for Machine Learning
 
 \subsection{Empirical Evaluation on a Production Model}
 \label{sec:evaluation}
-\textbf{Task and suite.} We certify edits to a customer-support triage prompt that routes each ticket to \texttt{refund}, \texttt{escalate} or \texttt{ignore}. The suite $\mathcal{D}_{\text{eval}}$ holds \psvN{} tickets. For every ticket we fixed the gold label (30/30/25/15\% \texttt{refund}/\texttt{escalate}/\texttt{ignore}/\texttt{billing}), company domain, tone, length and difficulty (60\% clear, 40\% borderline) \emph{before} a language model wrote its text, so the answer key is independent of every prompt under test. Under the three-label taxonomy, billing questions are routed to \texttt{escalate}. The suite is fingerprinted (SHA-256), and its first 100 tickets form the Tier~1 canary.
+\textbf{Task, suite, and scoring rule.} We certify edits to a customer-support triage prompt that routes each ticket to \texttt{refund}, \texttt{escalate} or \texttt{ignore}. The suite $\mathcal{D}_{\text{eval}}$ holds \psvN{} tickets. For every ticket we fixed the gold label (30/30/25/15\% \texttt{refund}/\texttt{escalate}/\texttt{ignore}/\texttt{billing}), company domain, tone, length and difficulty (60\% clear, 40\% borderline) \emph{before} a language model wrote its text, so the answer key is independent of every prompt under test. To compare three-label and four-label prompts on the same fixed key, scoring $S_{\mathcal{M}}(P, x) \in \{0, 1\}$ applies a deterministic fallback map: for prompts whose PromptABI label set omits \texttt{billing} (baseline, E2, E4), \texttt{billing} tickets are scored as correct iff the prompt predicts \texttt{escalate}; for E3 (whose label set includes \texttt{billing}), \texttt{billing} tickets are scored against \texttt{billing} directly. The suite is fingerprinted (SHA-256), and its first 100 tickets form the Tier~1 canary.
 
-\textbf{Measurement context.} $\mathcal{M}$ pins model \psvModel{}, reasoning effort \psvEffort{}, decoding constrained to each prompt's PromptABI label set, the fingerprinted suite and its order, with $\tau_p = 0.02$, $\tau_m = 0.03$, $\alpha = 0.05$ and $1-\beta = 0.80$. The baseline runs twice, to measure $p_{\text{floor}}$ and to serve as an A/A control. All \psvCalls{} calls were submitted through a batch API, cost \psvCost{} in total, and every prediction is released with the artifact.
+\textbf{Measurement context.} $\mathcal{M}$ pins model \psvModel{}, reasoning effort \psvEffort{}, decoding constrained to each prompt's PromptABI label set, the fingerprinted suite and its order, with $\tau_p = 0.02$, $\tau_m = 0.03$, $\alpha = 0.05$ and $1-\beta = 0.80$ (no sampling seed $\pi_{\text{seed}}$ is exposed by the provider API; all runs completed on 2026-11-18). The baseline runs twice, to measure $p_{\text{floor}}$ and to serve as an A/A control. The \psvCalls{} model calls comprise two baseline replicates ($2 \times 3{,}000$) plus one run each for E2, E3, and E4 ($3 \times 3{,}000$; E1 requires 0 calls), totaling 10,474,845 input tokens and 185,423 output tokens via the batch API (50\% batch discount on \$0.10/\$0.50 per 1M input/output tokens, \$0.57 total). Tier~1 ($n=100$) canary verdicts reuse the cached first-100 slice of those 3,000-ticket runs with zero additional API calls. Because the task has no separate safety metric, $\Delta\text{Safety} = 0$ throughout. All code, fingerprinted suites, and cached predictions are available in the public artifact (\url{https://github.com/preet-ownexa/Archon}; paths \texttt{promptsemver\_experimentation/} and \texttt{promptsemver\_paper/experiment\_outputs/}).
 
-\textbf{Edits.} E1 renames \texttt{escalate} to \texttt{escalation} (declared PATCH). E2 rewords every sentence while keeping the rules and examples (declared PATCH). E3 adds a \texttt{billing} label with four new examples (declared MINOR). E4 is a ``cleanup'' that shortens the rules, silently drops the routing of billing questions, and removes the examples (declared PATCH).
+\textbf{Edits.} E1 renames \texttt{escalate} to \texttt{escalation} (declared PATCH; treated by PromptABI Rule~2 as removal of \texttt{escalate} plus addition of \texttt{escalation}). E2 rewords every sentence while keeping the rules and examples (declared PATCH). E3 adds a \texttt{billing} label with four new examples (declared MINOR). E4 is a ``cleanup'' that shortens the rules, silently drops the routing of billing questions, and removes the examples (declared PATCH).
 
-\textbf{Results} (Table~\ref{tab:benchmark_poc_results}). The baseline reaches accuracy \psvBaseAcc{}, its replicates disagree on \psvPfloorPct{} of tickets, and the A/A control certifies \texttt{PATCH} (CI \psvAAci{}). E1 is rejected at Tier~0 in \psvEoneAbiUs~$\mu$s with zero model calls, and the promotion gate blocks its declared PATCH. At $n = 100$ all three ABI-compatible edits are \texttt{NOT CERTIFIED}. E2 and E3 agreed with the baseline on every one of the 100 canary tickets, yet the small-sample interval \psvEtwoSmallCI{} still reaches below $-\tau_m$. The Wald interval would have collapsed to $[0, 0]$ and certified a PATCH from 100 identical answers.
+\textbf{Results} (Table~\ref{tab:benchmark_poc_results}; note that Table~\ref{tab:power_gate_requirements} evaluates eq.~\eqref{eq:power_gate} at the rounded $p_{\text{floor}} = 0.0023$, giving $n_{\text{needed}} = 61$, whereas Table~\ref{tab:benchmark_poc_results} uses the exact unrounded $p_{\text{eff}}$—e.g., $p_{\text{floor}} = 7/3{,}000 \approx 0.00233$, giving $n_{\text{needed}} = 62$—and displays $p_{\text{eff}}$ to three decimal places). The baseline reaches accuracy \psvBaseAcc{}, its replicates disagree on \psvPfloorPct{} of tickets, and the A/A control certifies \texttt{PATCH} (CI \psvAAci{}). E1 is rejected at Tier~0 in \psvEoneAbiUs~$\mu$s with zero model calls, and the promotion gate blocks its declared PATCH. At $n = 100$ all three ABI-compatible edits are \texttt{NOT CERTIFIED}. E2 and E3 agreed with the baseline on every one of the 100 canary tickets, yet the small-sample interval \psvEtwoSmallCI{} still reaches below $-\tau_m$. The Wald interval would have collapsed to $[0, 0]$ and certified a PATCH from 100 identical answers.
 
-At $n = \psvN$: E2 certifies \texttt{PATCH} ($\hat{d} = \psvEtwoDiff$, CI \psvEtwoCI{}, $n_{\text{needed}} = \psvEtwoNeed$). E3 certifies \texttt{MINOR} through its label expansion (CI \psvEthreeCI{}). E4 is a certified \texttt{MAJOR} regression ($\hat{d} = \psvEfourDiff$, CI \psvEfourCI{}): \psvEfourRegressions{} regressions against \psvEfourGains{} gains, concentrated on billing tickets, whose accuracy fell from \psvBaseAccBilling{} to \psvEfourAccBilling{}. That is exactly the routing the edit dropped. The promotion gate blocks E4's declared PATCH.
+At $n = \psvN$: E2 certifies \texttt{PATCH} ($\hat{d} = \psvEtwoDiff$, CI \psvEtwoCI{}, $n_{\text{needed}} = \psvEtwoNeed$). E3 certifies \texttt{MINOR} through its label expansion (CI \psvEthreeCI{}, $\hat{d} = \psvEthreeDiff$ under 4-label vs.\ fallback scoring). E4 is a certified \texttt{MAJOR} regression ($\hat{d} = \psvEfourDiff$, CI \psvEfourCI{}): \psvEfourRegressions{} regressions against \psvEfourGains{} gains, concentrated on billing tickets, whose accuracy fell from \psvBaseAccBilling{} to \psvEfourAccBilling{}. That is exactly the routing the edit dropped. The promotion gate blocks E4's declared PATCH.
 
-\textbf{Discussion.} Because the noise floor is low, a refactoring certifies on a modest suite (E2 needs \psvEtwoNeed{} cases). A regression's own discordance, however, raises its requirement (E4: $p_{\text{disc}} = \psvEfourDisc$, $n_{\text{needed}} = \psvEfourNeed$): the gate adapts to the edit rather than imposing one suite size. The low floor reflects a well-specified task on a current model. A pilot of 100 deliberately harder generated tickets (mixed intents, implicit requests, sarcasm, misleading quoted threads) was also classified without error, so we study higher-noise regimes by simulation (Section~\ref{sec:rq3}) rather than by manufacturing harder synthetic data.
+\textbf{Discussion.} Because the noise floor is low, a refactoring certifies on a modest suite (E2 needs \psvEtwoNeed{} cases). A regression's own discordance, however, raises its requirement (E4: $p_{\text{disc}} = \psvEfourDisc$, $n_{\text{needed}} = \psvEfourNeed$): the gate adapts to the edit rather than imposing one suite size. The low floor reflects a well-specified task on a current model, so we study higher-noise regimes by simulation in Section~\ref{sec:rq3}.
 
-\section{Empirical Study: Completed (RQ3) and Proposed (RQ1, RQ2, RQ4)}
-We report the completed Monte Carlo study (RQ3) and set out the design of the remaining studies (RQ1, RQ2, RQ4), which require a mined corpus and human annotation.
-
-\subsection{RQ3: Sample-Size Dynamics and Error Rates (Completed)}
+\section{Monte Carlo Evaluation of Sample-Size Dynamics and Error Rates (RQ3)}
 \label{sec:rq3}
-\textbf{Design.} Paired outcomes are drawn from a multinomial with true difference $\delta$ and discordance $p_{\text{disc}}$, with baseline accuracy fixed at 0.85: $p_{01} = (p_{\text{disc}} + \delta)/2$ and $p_{10} = (p_{\text{disc}} - \delta)/2$. We cross $n \in [50, 5000]$, $\tau_p \in \{0.01, 0.02, 0.03, 0.05\}$ (with $\tau_m = 1.5\,\tau_p$), $p_{\text{disc}} \in \{\psvPfloor, 0.02, 0.05, 0.10, 0.15, 0.25\}$ (including our measured floor) and $\delta \in \{0, -\tau_m, -2\tau_m, +2\tau_p\}$. This gives \psvSimCells{} feasible cells with \psvSimIter{} runs each, plus \psvSimCalIter{} runs per cell for the sample-size calibration. Four release policies are compared:
+\textbf{Design.} Paired outcomes are drawn from the certifier's i.i.d.\ multinomial model with true difference $\delta$ and discordance $p_{\text{disc}}$, with baseline accuracy fixed at 0.85: $p_{01} = (p_{\text{disc}} + \delta)/2$ and $p_{10} = (p_{\text{disc}} - \delta)/2$. We cross $n \in \{50, 100, 200, 300, 500, 1000, 2000, 3000, 5000\}$, $\tau_p \in \{0.01, 0.02, 0.03, 0.05\}$ (with $\tau_m = 1.5\,\tau_p$), $p_{\text{disc}} \in \{\psvPfloor, 0.02, 0.05, 0.10, 0.15, 0.25\}$ (including our measured floor) and $\delta \in \{0, -\tau_m, -2\tau_m, +2\tau_p\}$. This gives \psvSimCells{} feasible cells with \psvSimIter{} runs each, plus \psvSimCalIter{} runs per cell for the sample-size calibration. Four release policies are compared:
 (i) \emph{point estimate}, which ships any edit with $\hat{d} \ge -\tau_m$, as common evaluation harnesses do \cite{ma2024why};
 (ii) the \emph{Wald interval} with the decision function but without the small-sample fallback or the power gate;
 (iii) PromptSemVer with \emph{draft rules} (one-sided $z_{1-\beta}$ gate, and \texttt{MINOR} whenever $\text{CI}_{\text{hi}} > \tau_p$); and
@@ -393,67 +392,34 @@ The vectorised certifier used here reproduces the reference implementation's ver
 (4) \emph{Spurious enhancements:} the draft \texttt{MINOR} rule labels \psvSimDraftMinor{} of neutral $n = 100$ edits as enhancements, and the final rule \psvSimFinalMinor{}.
 (5) \emph{Underpowered suites:} at $n = 100$ and $p_{\text{eff}} = 0.104$, the probability of certifying a harmless refactoring is \psvSimPowerHundred{} (Fig.~\ref{fig:rq3_power}).
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.94\textwidth]{figures/fig3-empirical-study-design-v2.png}
-\caption{\textsc{Proposed Empirical Study Methodology Map (RQ1, RQ2, RQ4).} Overview of MSR repository mining, RECAP continual constraint streams, triple-blind expert annotation with kappa deflation audits, and the cross-model transferability matrix.}
-\label{fig:empirical_study_design}
-\end{figure*}
-
-\subsection{Proposed Study: MSR Corpus Construction \& Stratification}
-We will construct the benchmark dataset $\mathcal{D}_{\text{prompt}}$ by mining open-source GitHub repositories, following the selection criteria of Aljohani \& Do \cite{aljohani2025promptdebt} and Tafreshipour et al. \cite{tafreshipour2025prompting}:
-(1) domain relevance (LangChain, LlamaIndex, AutoGPT, Outlines, vLLM); (2) community maturity ($\ge 100$ stars, $\ge 50$ forks); (3) prompt modularity (isolated template assets); and (4) test fixtures. The target is \textbf{$N = 450$ verified contiguous prompt revision pairs} $\langle \mathcal{P}_t, \mathcal{P}_{t+1} \rangle$, stratified across five canonical mutations.
-To complement historical commits, the study will incorporate the \textbf{RECAP benchmark framework} \cite{deshpande2026recap}, which formalises prompt evolution as dynamic constraint operations ($\mathcal{O}_{\text{stream}} = \langle o_1, \dots, o_m \rangle, o_k \in \{\texttt{ADD}, \texttt{EDIT}, \texttt{DELETE}\}$) and evaluates Collateral Damage Rates (CDR) on unmodified rules.
-
-\subsection{Proposed Study: Ground-Truth Annotation \& Kappa Deflation Audit}
-Three software engineering experts will independently annotate each pair into SemVer categories under triple-blind protocols. Norman, Rivera, and Hughes \cite{norman2026reliability} showed that reporting raw percentage agreement creates deceptive illusions of reliability: it masks chance agreement and exhibits severe ``kappa deflation'' ($\Delta \kappa = \text{Accuracy}_{\text{raw}} - \kappa \in [0.33, 0.41]$). We will adopt their Minimum Viable Validation Protocol (MVVP), computing unweighted Cohen's kappa ($\kappa$) \cite{cohen1960coefficient} and quadratic weighted kappa ($\kappa_w$) \cite{landis1977measurement}:
-\begin{equation}
-w_{ij} = \frac{(i - j)^2}{(K - 1)^2} = \frac{(i - j)^2}{4}
-\end{equation}
-\begin{equation}
-\kappa_w = 1 - \frac{\sum_{i=1}^K \sum_{j=1}^K w_{ij} O_{ij}}{\sum_{i=1}^K \sum_{j=1}^K w_{ij} E_{ij}}
-\end{equation}
-
-\subsection{Proposed Methodologies for RQ1, RQ2 and RQ4}
-\begin{itemize}
-    \item \textbf{RQ1 (Developer Declarations vs. Ground Truth):} Compare declared commit tags against expert consensus via contingency tables, measuring developer violation rates and concordance $\kappa_{\text{dev}}$.
-    \item \textbf{RQ2 (Certification Accuracy \& PromptABI Ablation):} Execute the automated pipeline under $\mathcal{M}_{\text{eval}}$ ($\tau_p=0.02$, $\tau_m=0.03$, $n \ge n_{\text{needed}}$ per pair, measured $p_{\text{floor}}$). Conduct an ablation comparing Condition A (static PromptABI only), Condition B (statistical engine only) and the full pipeline, quantifying compute savings as $\Delta\text{Cost} = 1 - \text{Cost}(\text{Full}) / \text{Cost}(\text{Statistical})$.
-    \item \textbf{RQ4 (Cross-Model Transferability):} Evaluate 150 prompt pairs independently under three current foundation-model families from different vendors ($n \ge n_{\text{needed}}$ per pair and model). Measure pairwise cross-model concordance $\kappa(\mathcal{M}_A, \mathcal{M}_B)$ and the Model Drifting regression rate:
-    \begin{equation}
-    \begin{aligned}
-    &\text{Rate}_{\text{drift}}(\mathcal{M}_A \to \mathcal{M}_B) = \\
-    &\frac{\sum \mathbb{I}(v_{\text{cert}}(\mathcal{M}_A) \in \{\text{P}, \text{M}\} \land v_{\text{cert}}(\mathcal{M}_B) = \text{MAJOR})}{\sum \mathbb{I}(v_{\text{cert}}(\mathcal{M}_A) \in \{\text{PATCH}, \text{MINOR}\})}
-    \end{aligned}
-    \end{equation}
-\end{itemize}
-
 \section{Threats to Validity, Limitations, and Conclusion}
 \subsection{Threats to Validity}
 \begin{itemize}
-    \item \textbf{Internal Validity:} Controlled via paired fixtures on identical inputs, a pinned measurement context and a measured replicate noise floor ($p_{\text{floor}} = \psvPfloor$). Current hosted models expose no sampling seed, so replicate noise is measured rather than eliminated; the A/A control certifies \texttt{PATCH}, as it should.
-    \item \textbf{Statistical Validity:} Small-sample Wald undercoverage ($b+c < 20$, documented by Fagerland et al. \cite{fagerland2014recommended}) is addressed by the Newcombe hybrid score interval \cite{newcombe1998improved} and the power gate; the Tango restricted score \cite{tango1998equivalence} is an alternative. RQ3 quantifies both the undercoverage and its correction.
-    \item \textbf{Construct Validity:} Upstream vendor model updates are detected via continuous baseline canary checks ($P_{\text{base}}$ vs. $P_{\text{base}}$), triggering alerts if replicate discordance diverges from pinned $p_{\text{floor}}$ ($\chi^2$ test $p < 0.01$). Non-functional attributes (latency, token costs) are bounded as static PromptABI constraints. The evaluation task has no safety metric, so $\Delta\text{Safety} = 0$ throughout.
+    \item \textbf{Internal Validity:} Controlled via paired fixtures on identical inputs, a pinned measurement context and a measured replicate noise floor ($p_{\text{floor}} = \psvPfloor$). Current hosted models expose no sampling seed, so replicate noise is measured rather than eliminated; the A/A control certifies \texttt{PATCH}, as it should. Tier~1 ($n=100$) followed by Tier~2 ($n=3{,}000$) constitutes a two-stage look at accumulating data without alpha-spending correction.
+    \item \textbf{Statistical Validity:} Small-sample Wald undercoverage ($b+c < 20$, documented by Fagerland et al. \cite{fagerland2014recommended}) is addressed by the Newcombe hybrid score interval \cite{newcombe1998improved} and the power gate; the Tango restricted score \cite{tango1998equivalence} is an alternative. RQ3 evaluates the certifier under its own i.i.d.\ multinomial model without item correlation or within-run drift, so stress-testing under misspecification remains open.
+    \item \textbf{Construct Validity:} Upstream vendor model updates are detected via continuous baseline canary checks ($P_{\text{base}}$ vs. $P_{\text{base}}$), triggering alerts if replicate discordance diverges from pinned $p_{\text{floor}}$ ($\chi^2$ test $p < 0.01$). Non-functional attributes (latency, token costs) are bounded as static PromptABI constraints. The evaluation task has no safety metric, so $\Delta\text{Safety} = 0$ throughout and verdicts are accuracy-only.
     \item \textbf{Synthetic Suite:} The ticket text was written by a language model from the same family as the model under test, with labels fixed beforehand. Such items may be easier than real traffic (baseline accuracy \psvBaseAccPct{}), which lowers the measured noise floor. The certification logic does not depend on the suite's difficulty, and RQ3 covers higher-noise regimes.
-    \item \textbf{External Validity:} The real-model evaluation covers one task, one model and four edits. Generalisation across prompt styles and model families is the purpose of the proposed MSR study (RQ1, RQ2) and the cross-model study (RQ4).
+    \item \textbf{External Validity:} The real-model evaluation covers one task, one model and four edits. Generalisation across mined open-source prompt histories and multiple model families is left to future empirical studies.
 \end{itemize}
 
 \subsection{Limitations}
 \begin{enumerate}
-    \item \textbf{Inference Economics of Powered Suites:} Required suite size grows linearly with discordance. At $\tau_p = 0.02$ it ranges from about 60 paired cases at our measured floor to 2,627 at 10\% discordance (Table~\ref{tab:power_gate_requirements}). Our complete evaluation of four edits cost \psvCost{} with a small model and batch pricing; larger models and noisier tasks cost proportionally more. Stage~1 PromptABI eliminates the cost entirely for structural breaks.
+    \item \textbf{Inference Economics of Powered Suites:} Required suite size grows linearly with discordance. At $\tau_p = 0.02$ it ranges from about 60 paired cases at our measured floor to 2,627 at 10\% discordance (Table~\ref{tab:power_gate_requirements}), and achieving 80\% gated power requires 10\%--40\% headroom above $n_{\text{needed}}$ (Table~\ref{tab:rq3_gate_calibration}). Our complete evaluation of four edits cost \psvCost{} with a small model and batch pricing; larger models and noisier tasks cost proportionally more. Stage~1 PromptABI eliminates the cost entirely for structural breaks.
     \item \textbf{Black-Box Boundary:} PromptSemVer operates at the interface boundary without inspecting proprietary LLM internal activations or attention weights.
-    \item \textbf{Semantic Field Shifts:} PromptABI ensures syntactic schema preservation but relies on Part B to detect subtle semantic shifts within invariant types (e.g., changing scale from 1--5 to 1--10).
+    \item \textbf{Semantic Field Shifts \& Closed Consumers:} PromptABI ensures syntactic schema preservation under an open-consumer assumption (adding a label is non-breaking only if downstream consumers handle or ignore new labels; closed-enum parsers still require a \texttt{MAJOR} bump). Subtle semantic shifts within invariant types (e.g., changing scale from 1--5 to 1--10) rely on Part~B.
+    \item \textbf{Accuracy-Only Empirical Scope:} While $\Delta\text{Safety}$ is defined in the decision rules (Section~\ref{sec:decision}), our evaluation task has no safety metric ($\Delta\text{Safety} = 0$).
 \end{enumerate}
 
 \subsection{Future Work}
-Key research frontiers include: (1) developing a \textbf{Compositional Prompt Contract Algebra} for multi-agent DAGs; (2) incorporating dynamic sequential testing (SPRT) in CI pipelines; and (3) defining \textbf{Semantic Prompt Test Adequacy Criteria} across parameter domain, intent, and perturbation coverage.
+Key research frontiers include: (1) mining open-source prompt revision histories and conducting multi-annotator agreement and cross-model transferability studies across vendor families; (2) incorporating dynamic sequential testing (SPRT) with alpha-spending corrections in CI pipelines; (3) developing a \textbf{Compositional Prompt Contract Algebra} for multi-agent DAGs; and (4) defining \textbf{Semantic Prompt Test Adequacy Criteria} across parameter domain, intent, and perturbation coverage.
 
 \subsection{Conclusion}
-PromptSemVer establishes the first mathematically rigorous semantic versioning framework for natural-language prompts in enterprise software systems. By unifying decidable static interface subtyping (PromptABI) with statistically powered paired non-inferiority testing and replicate noise floor calibration, PromptSemVer transforms prompt maintenance from an ad-hoc ``vibe check'' into an auditable, automated software engineering discipline. On a production model it rejected a breaking label rename in microseconds, certified a harmless rewording and a capability expansion, and caught a silent 9-point regression, at a total cost of \psvCost{}. In simulation it prevented the release of regressions that point-estimate evaluation ships at $n = 100$.
+PromptSemVer establishes a mathematically grounded semantic versioning framework for natural-language prompts in enterprise software systems. By unifying decidable static interface subtyping (PromptABI) with statistically powered paired non-inferiority testing and replicate noise floor calibration, PromptSemVer transforms prompt maintenance from an ad-hoc ``vibe check'' into an auditable, automated software engineering discipline. On a production model it rejected a breaking label rename in microseconds, certified a harmless rewording and a capability expansion, and caught a silent 9-point regression, at a total cost of \psvCost{}. In simulation it prevented the release of regressions that point-estimate evaluation ships at $n = 100$.
 
 \begin{thebibliography}{99}
-\bibitem{aljohani2025promptdebt} A. Aljohani and H. Do, ``PromptDebt: A Comprehensive Study of Technical Debt Across LLM Projects,'' in \textit{Proc. 29th Int. Conf. Eval. Assess. Softw. Eng. (EASE)}, 2025, pp. 1--10.
+\bibitem{aljohani2025promptdebt} A. Aljohani and H. Do, ``PromptDebt: A Comprehensive Study of Technical Debt Across LLM Projects,'' in \textit{Proc. 29th Int. Conf. Eval. Assess. Softw. Eng. (EASE)}, 2025.
 \bibitem{atil2024nondeterminism} B. Atil et al., ``Non-Determinism of `Deterministic' LLM Settings,'' \textit{arXiv:2408.04667}, 2024.
-\bibitem{beurerkellner2023prompting} L. Beurer-Kellner, M. Fischer, and M. Vechev, ``Prompting Is Programming: A Query Language for Large Language Models,'' \textit{Proc. ACM Program. Lang. (PACMPL)}, vol. 7, no. PLDI, pp. 1--24, 2023.
+\bibitem{beurerkellner2023prompting} L. Beurer-Kellner, M. Fischer, and M. Vechev, ``Prompting Is Programming: A Query Language for Large Language Models,'' \textit{Proc. ACM Program. Lang. (PACMPL)}, vol. 7, no. PLDI, 2023.
 \bibitem{bhardwaj2026agent} V. P. Bhardwaj, ``Agent Behavioral Contracts: Formal Specification and Runtime Enforcement for Reliable Autonomous AI Agents,'' \textit{arXiv:2602.22302}, 2026.
 \bibitem{bogart2016break} C. Bogart, C. K{\"a}stner, J. Herbsleb, and F. Thung, ``How to Break an API: Cost Negotiation and Community Values in Three Software Ecosystems,'' in \textit{Proc. 24th ACM SIGSOFT Int. Symp. Found. Softw. Eng. (FSE)}, 2016, pp. 109--120.
 \bibitem{brito2018why} A. Brito, L. Xavier, A. Hora, and M. T. Valente, ``Why and How Java Developers Break APIs,'' in \textit{Proc. 25th IEEE Int. Conf. Softw. Anal. Evol. Reeng. (SANER)}, 2018, pp. 255--265.
@@ -461,17 +427,14 @@ PromptSemVer establishes the first mathematically rigorous semantic versioning f
 \bibitem{card2020little} D. Card, P. Henderson, U. Khandelwal, R. Jia, K. Mahowald, and D. Jurafsky, ``With Little Power Comes Great Responsibility,'' in \textit{Proc. EMNLP}, 2020, pp. 9263--9274.
 \bibitem{chen2025promptware} Z. Chen, C. Wang, W. Sun, X. Liu, J. M. Zhang, and Y. Liu, ``Promptware Engineering: Software Engineering for Prompt-Enabled Systems,'' \textit{arXiv:2503.02400}, 2025.
 \bibitem{chishti2026test} M. S. Chishti, D. P. Oyinloye, and J. Li, ``Test Before You Deploy: Governing Updates in the LLM Supply Chain,'' \textit{arXiv:2604.27789}, 2026.
-\bibitem{cohen1960coefficient} J. Cohen, ``A Coefficient of Agreement for Nominal Scales,'' \textit{Educ. Psychol. Meas.}, vol. 20, no. 1, pp. 37--46, 1960.
 \bibitem{connor1987sample} R. J. Connor, ``Sample Size for Testing Differences in Proportions for the Paired-Sample Design,'' \textit{Biometrics}, vol. 43, no. 1, pp. 207--211, 1987.
 \bibitem{decan2021package} A. Decan and T. Mens, ``What Do Package Dependencies Tell Us About Semantic Versioning?'' \textit{IEEE Trans. Softw. Eng. (TSE)}, vol. 47, no. 6, pp. 1226--1240, 2021.
-\bibitem{deshpande2026recap} A. Deshpande et al., ``RECAP: Evaluating Continual Instruction and Constraint Adherence in LLMs,'' \textit{arXiv:2604.03211}, 2026.
 \bibitem{dingler2026programmatic} S. Dingler, ``From Prompt Engineering to Programmatic Prompting: Toward a Software Engineering Discipline for Large Language Models,'' \textit{arXiv:2611.09896}, 2026.
 \bibitem{dong2024xgrammar} Y. Dong et al., ``XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models,'' \textit{arXiv:2411.15100}, 2024.
 \bibitem{fagerland2014recommended} M. W. Fagerland, S. Lydersen, and P. Laake, ``Recommended Tests and Confidence Intervals for Paired Binomial Proportions,'' \textit{Stat. Med.}, vol. 33, no. 16, pp. 2849--2875, 2014.
 \bibitem{findler2002contracts} R. B. Findler and M. Felleisen, ``Contracts for Higher-Order Functions,'' in \textit{Proc. ACM SIGPLAN Int. Conf. Funct. Program. (ICFP)}, 2002, pp. 48--59.
-\bibitem{hassan2024rethinking} A. E. Hassan et al., ``Rethinking Software Engineering in the Foundation Model Era: A Curated Catalogue of Challenges in the Development of Trustworthy FMware,'' in \textit{Proc. FSE}, 2024.
-\bibitem{kong2024towards} D. Kong, J. Liu, L. Bao, and D. Lo, ``Towards Better Comprehension of Breaking Changes in NPM Ecosystem,'' \textit{ACM Trans. Softw. Eng. Methodol. (TOSEM)}, vol. 34, no. 1, pp. 1--32, 2024.
-\bibitem{landis1977measurement} J. R. Landis and G. G. Koch, ``The Measurement of Observer Agreement for Categorical Data,'' \textit{Biometrics}, vol. 33, no. 1, pp. 159--174, 1977.
+\bibitem{hassan2024rethinking} A. E. Hassan et al., ``Rethinking Software Engineering in the Era of Foundation Models: A Curated Catalogue of Challenges in the Development of Trustworthy FMware,'' in \textit{Proc. ACM Int. Conf. Found. Softw. Eng. (FSE Companion)}, 2024.
+\bibitem{kong2024towards} D. Kong, J. Liu, L. Bao, and D. Lo, ``Towards Better Comprehension of Breaking Changes in NPM Ecosystem,'' \textit{ACM Trans. Softw. Eng. Methodol. (TOSEM)}, vol. 34, no. 4, Art. 111, 2025.
 \bibitem{liskov1994behavioral} B. H. Liskov and J. M. Wing, ``A Behavioral Notion of Subtyping,'' \textit{ACM Trans. Program. Lang. Syst. (TOPLAS)}, vol. 16, no. 6, pp. 1811--1841, 1994.
 \bibitem{lu2022fantastically} Y. Lu, M. Bartolo, A. Moore, S. Riedel, and P. Stenetorp, ``Fantastically Ordered Prompts and Where to Find Them: Overcoming Few-Shot Prompt Order Sensitivity,'' in \textit{Proc. ACL}, 2022, pp. 8086--8098.
 \bibitem{ma2024why} W. Ma, C. Yang, and C. K{\"a}stner, ``(Why) Is My Prompt Getting Worse? Rethinking Regression Testing for Evolving LLM APIs,'' in \textit{Proc. CAIN}, 2024, pp. 134--144.
@@ -479,10 +442,9 @@ PromptSemVer establishes the first mathematically rigorous semantic versioning f
 \bibitem{mostafa2017behavioral} S. Mostafa, R. Rodriguez, and X. Wang, ``Experience Paper: A Study on Behavioral Backward Incompatibilities of Java Software Libraries,'' in \textit{Proc. ISSTA}, 2017, pp. 215--225.
 \bibitem{muse2026casper} B. A. Muse, L. Briand, Y. Lu, and K. Gallaba, ``CASPER: Change-Aware Slice Prioritization for Efficient Regression Testing of LLM-based Systems,'' \textit{arXiv:2608.00378}, 2026.
 \bibitem{newcombe1998improved} R. G. Newcombe, ``Improved Confidence Intervals for the Difference Between Binomial Proportions Based on Paired Data,'' \textit{Stat. Med.}, vol. 17, no. 22, pp. 2635--2650, 1998.
-\bibitem{norman2026reliability} C. Norman, M. Rivera, and J. Hughes, ``Reliability Deflation in LLM Annotation: Minimum Viable Validation Protocols for Software Engineering,'' \textit{arXiv:2602.09112}, 2026.
 \bibitem{paul2025typedriven} A. Paul, ``Type-Driven Prompt Programming: From Typed Interfaces to a Calculus of Constraints,'' in \textit{Proc. TyDe}, 2025.
 \bibitem{prestonwerner2013semver} T. Preston-Werner, ``Semantic Versioning 2.0.0,'' \textit{semver.org}, 2013.
-\bibitem{raemaekers2017semantic} S. Raemaekers, A. van Deursen, and J. Visser, ``Semantic Versioning and Impact of Breaking Changes in the Maven Repository,'' \textit{IEEE Trans. Softw. Eng. (TSE)}, vol. 43, no. 1, pp. 60--85, 2017.
+\bibitem{raemaekers2017semantic} S. Raemaekers, A. van Deursen, and J. Visser, ``Semantic Versioning and Impact of Breaking Changes in the Maven Repository,'' \textit{J. Syst. Softw.}, vol. 129, pp. 140--158, 2017.
 \bibitem{sato2019cd4ml} D. Sato, A. Wider, and C. Windheuser, ``Continuous Delivery for Machine Learning: Automating the End-to-End Lifecycle of Machine Learning Applications,'' \textit{ThoughtWorks Architecture Series}, 2019.
 \bibitem{schuirmann1987tost} D. J. Schuirmann, ``A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability,'' \textit{J. Pharmacokinet. Biopharm.}, vol. 15, no. 6, pp. 657--680, 1987.
 \bibitem{sclar2024quantifying} M. Sclar, Y. Choi, Y. Tsvetkov, and A. Suhr, ``Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design,'' in \textit{Proc. ICLR}, 2024.
